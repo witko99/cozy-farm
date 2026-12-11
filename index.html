@@ -2425,9 +2425,11 @@ function hud2(scene){const W=VW*T,H=VH*T,F='"Jersey 10",sans-serif',nar=VW<14;ct
   ctx.font='15px '+F;ctx.fillStyle='#a07a5a';ctx.textAlign='right';ctx.fillText(SEASONS[curSeason()],cw-4,53);ctx.textAlign='left';
   [[S.hp,'x_heart','#ff7a98','#d63e62'],[S.sta,'x_sparkle',S.sta<=20?'#ffb35a':'#7ed46a',S.sta<=20?'#d9781e':'#3f9a35']].forEach(([v,ic,a,b],i)=>{const y=(nar?70:72)+i*14;art(ic,25,y,i?.34:.4,.5,.5);hudBar(38,y,cw-48,v,a,b)});
   // pouch card: coins, item count and the four biggest stacks (tap to open)
-  const its=ITEMS.filter(k=>S.pouch[k]>0).sort((a,b)=>S.pouch[b]-S.pouch[a]),show=its.slice(0,nar?2:4),pw=Math.max(nar?158:150,22+show.length*(nar?50:54)),px=W-pw-8,ph=show.length?94:52;woodCard(px,8,pw,ph);
-  hudBag(px+24,30);ctx.font='15px '+F;ctx.fillStyle='#7a5a3a';{const n=its.reduce((a,k)=>a+S.pouch[k],0);if(!nar)ctx.fillText(n?n+' in pouch':'Pouch empty',px+40,31)}
-  hudCoin(px+pw-62-String(S.coins).length*7,30);ctx.font='21px '+F;ctx.fillStyle='#3b2414';ctx.textAlign='right';ctx.fillText(S.coins,px+pw-14,31);ctx.textAlign='left';
+  const its=ITEMS.filter(k=>S.pouch[k]>0).sort((a,b)=>S.pouch[b]-S.pouch[a]),show=its.slice(0,nar?2:4),pn=its.reduce((a,k)=>a+S.pouch[k],0),lab=nar?'':(pn?pn+' in pouch':'Pouch empty');
+  ctx.font='15px '+F;const lw=lab?ctx.measureText(lab).width:0;ctx.font='21px '+F;const cwid=ctx.measureText(String(S.coins)).width;
+  const pw=Math.ceil(Math.max(22+show.length*(nar?50:54),40+lw+(lw?16:0)+22+cwid+18)),px=W-pw-8,ph=show.length?94:52;woodCard(px,8,pw,ph);
+  hudBag(px+24,30);if(lab){ctx.font='15px '+F;ctx.fillStyle='#7a5a3a';ctx.fillText(lab,px+40,31)}
+  hudCoin(px+pw-18-cwid-12,30);ctx.font='21px '+F;ctx.fillStyle='#3b2414';ctx.textAlign='right';ctx.fillText(S.coins,px+pw-16,31);ctx.textAlign='left';
   if(show.length){R(px+12,47,pw-24,2,'#e2c79a');show.forEach((k,i)=>{const x=px+16+i*(nar?50:54);itemIcon(k,x+12,72);ctx.font='17px '+F;ctx.fillStyle='#3b2414';ctx.fillText('×'+S.pouch[k],x+24,80)})}
   // seed bar (same slots and tap targets as before)
   if(scene==='farm'){const b=barInfo();if(!b.vis.length){woodCard(W/2-124,H-54,248,44,12);ctx.font='19px '+F;ctx.fillStyle='#7a5a3a';ctx.textAlign='center';ctx.fillText('No seeds. Visit Hazel in town!',W/2,H-32);ctx.textAlign='left'}
