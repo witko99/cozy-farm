@@ -208,7 +208,7 @@ const M=ASSETS.meta, F=M.farm, A=ART.meta, SK=['sp','su','fa','wi'];
 // art(): sprite from the ChatGPT-made atlas, anchored bottom-centre by default
 function art(k,x,y,s=.5,ax=.5,ay=1,c=ctx){const r=A[k];if(!r)return;c.drawImage(IM.art,r[0],r[1],r[2],r[3],x-r[2]*s*ax,y-r[3]*s*ay,r[2]*s,r[3]*s)}
 function gt(c,k,x,y,w=T,h=T){const r=A[k];c.drawImage(IM.art,r[0],r[1],r[2],r[3],x*T,y*T,w,h)}
-const GAMEVER='9.8',BUILT='Dec 11, 12:47 PM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
+const GAMEVER='10.0',BUILT='Dec 11, 2:05 PM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
 const CH=ART.chars||{};
 function chr(key,row,col,x,y){const r=A['ch_'+key],c=CH[key];ctx.drawImage(IM.art,r[0]+col*c.fw,r[1]+row*c.fh,c.fw,c.fh,x-c.ax*.5,y-c.ay*.5,c.fw*.5,c.fh*.5)}
 function grassTile(c,x,y){const r=A['grass_'+SK[curSeason()]];c.drawImage(IM.art,r[0],r[1],r[2],r[3],x,y,T,T)}
@@ -1129,7 +1129,7 @@ function drawHug(){const h=HUG,p=h.t,sq=p>.45&&p<h.dur-.4,k=sq?1+Math.sin((p-.45
     ctx.save();ctx.globalAlpha=fade;ctx.drawImage(IM.art,r[0],r[1],r[2],r[3],h.x-sz/2,hy-sz/2,sz,sz*r[3]/r[2]);ctx.restore()}}
 // ---------- her days: birthday and anniversary ----------
 // m/d = the real calendar date, gm = month index on the farm calendar (0 = March)
-const HERDAYS={bday:{m:9,d:20,gm:6,n:"Jessi-Cat's birthday",cal:'Your birthday!',keep:'bcake'},anniv:{m:12,d:20,gm:9,n:'Our anniversary',cal:'Our anniversary',keep:'rosevase'}};
+const HERDAYS={bday:{m:9,d:20,gm:6,n:"Jessi-Cat's birthday",cal:'Your birthday!',keep:'bcake'},anniv:{m:12,d:28,gm:9,n:'Our anniversary',cal:'Our anniversary',keep:'rosevase'}};
 let RDNOW=null;   // tests set this to pretend it is another real date
 function realDay(){const now=RDNOW?new Date(RDNOW):new Date();for(let back=0;back<3;back++){const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()-back);for(const k in HERDAYS)if(t.getMonth()+1===HERDAYS[k].m&&t.getDate()===HERDAYS[k].d)return{k,yr:t.getFullYear(),late:back}}return null}
 const gameDay=()=>{for(const k in HERDAYS)if(monthOf(S.day)===HERDAYS[k].gm&&dateOf(S.day)===HERDAYS[k].d)return k;return null};
@@ -1137,7 +1137,7 @@ let PKC=[-1,null];function partyKind(){if(!S)return null;const g=gameDay();if(g)
 const HERSAY={bday:['"Happy birthday, Hunnybuns! Today is all about you. You are the kindest, funniest, most gorgeous woman I have ever known, and I fall for you a little more every single year. I love you so much. Now go find the real me, because I owe you a real birthday kiss."',
   '"Happy birthday, Hunnybuns! It is September 20th on the farm, so today the whole valley celebrates you. You get more gorgeous every year, and I love you more than all the cake in Pawsley Village."'],
  anniv:['"Happy anniversary, Hunnybuns. Choosing you is the best thing I have ever done. You are my best friend, my home, and the most gorgeous woman in any world, this one or the real one. I love you, today and every day after. Now come find the real me, because I owe you a real dance."',
-  '"Happy anniversary, Hunnybuns. It is December 20th on the farm, and that makes it our day. I would choose you all over again, on every farm, in every lifetime. You are gorgeous, and I love you."']};
+  '"Happy anniversary, Hunnybuns. It is December 28th on the farm, and that makes it our day. I would choose you all over again, on every farm, in every lifetime. You are gorgeous, and I love you."']};
 const ea=(a,b)=>A[a]?a:b;
 function herDayCheck(atStart){if(!S.rd)S.rd={};if(!S.gd)S.gd={};
   if(atStart){const pv=/[?&]preview=(birthday|anniversary)\b/.exec(location.search);if(pv){herParty(pv[1]==='birthday'?'bday':'anniv',null);return}}
@@ -1782,7 +1782,7 @@ function update(dt){if(!S||!playing)return;
   let dx=0,dy=0;if(!dlgOn&&!shopOn&&!DC.on&&!FISH.on){if(held.has('left'))dx--;if(held.has('right'))dx++;if(held.has('up'))dy--;if(held.has('down'))dy++}
   P.moving=!!(dx||dy);
   if(P.moving){const cur=Object.values(DIRS)[S.dir];if(dx&&dy){if(!(cur[0]===dx&&cur[1]===0)&&!(cur[1]===dy&&cur[0]===0))S.dir=dx<0?1:2}else S.dir=dx<0?1:dx>0?2:dy<0?3:0;
-    const run=runHeld||runToggle,sp=(S.riding?(run?470:360):run?320:185)*(dx&&dy?.7071:1);if(run&&Math.random()<dt*14)parts.push({x:S.x-dx*10,y:S.y-2,vx:-dx*30,vy:-30,life:.35,col:'#d9c7a888',kind:'sq'});const nx=S.x+dx*sp*dt;if(!hit(nx,S.y))S.x=nx;const ny=S.y+dy*sp*dt;if(!hit(S.x,ny))S.y=ny;
+    const run=runHeld||runToggle,sp=(S.riding?(run?470:360):run?295:168)*(dx&&dy?.7071:1);if(run&&Math.random()<dt*14)parts.push({x:S.x-dx*10,y:S.y-2,vx:-dx*30,vy:-30,life:.35,col:'#d9c7a888',kind:'sq'});const nx=S.x+dx*sp*dt;if(!hit(nx,S.y))S.x=nx;const ny=S.y+dy*sp*dt;if(!hit(S.x,ny))S.y=ny;
     P.wt+=dt;if(P.wt>(S.riding?(run?.07:.09):run?.065:.1)){P.wt=0;P.wf=(P.wf+1)%4}
     if(S.scene==='home'&&S.y>RH*T+6)exitHome();else if(S.scene==='farm'){if(dy<0&&S.y<5*T+16&&S.x>3.85*T&&S.x<5.15*T)enterHome();else if(S.x>MW*T-16)enterWoods()}else if(SC[S.scene])SC[S.scene].edge(dx,dy)}else P.wf=0;
   parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt;p.life-=dt});floats.forEach(f=>{f.y-=28*dt;f.life-=dt});
@@ -1845,6 +1845,601 @@ function hud(){const W=VW*T,H=VH*T;ctx.textAlign='left';ctx.textBaseline='middle
     b.vis.forEach((k,i)=>{const x=b.x0+i*60,y=H-64,on=ORDER[S.sel]===k,ok=inSeason(k,curSeason());ctx.fillStyle=on?'#ffd27aee':'#fff4dccc';ctx.strokeStyle=on?'#c0466f':'#5e3a1a';ctx.lineWidth=on?4:2.5;ctx.beginPath();ctx.roundRect(x,y,56,56,10);ctx.fill();ctx.stroke();
     ctx.globalAlpha=ok?1:.45;spr('seeds',x+18,y+44,.36);spr(k+'_item',x+38,y+36,.32);ctx.globalAlpha=1;ctx.fillStyle='#3b2414';ctx.font='19px "Jersey 10",sans-serif';ctx.textAlign='right';ctx.fillText(S.seeds[k],x+52,y+48);ctx.textAlign='left';ctx.font='16px "Jersey 10",sans-serif';ctx.fillStyle='#5e3a1a';ctx.fillText(i+1,x+5,y+10)})}
   ctx.textBaseline='alphabetic'}
+/* ---- Batch 5: greenhouse, winter fun (skating + snowball fights), date nights with Shawn, memory frames ---- */
+Object.assign(ALB,{gh:'Our greenhouse',skate:'Skating on the frozen pond',skate2:'Skating with Shawn',snow:'Snowball fight!',d_picnic:'Picnic date by the pond',d_stars:'Stargazing date',d_movie:'Movie night on the couch'});
+const winter=()=>curSeason()===3;
+const b5z=H=>Math.min(1.25,Math.max(.72,H/560));
+function b5sky(c,H,top,mid,bot){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(.55,mid);g.addColorStop(1,bot);ctx.fillStyle=g;ctx.fillRect(0,0,c,H)}
+function b5stars(W,H,p,n,seed){for(let i=0;i<n;i++){const x=((i*137.51+seed)%1)*W,y=((i*.618+seed*.3)%1)*H,tw=.45+.55*Math.abs(Math.sin(p*1.7+i*2.3));ctx.globalAlpha=tw;ctx.fillStyle=i%9?'#fff8e0':'#cfe3ff';const s=i%13?2:3;ctx.fillRect(x,y,s,s)}ctx.globalAlpha=1}
+function b5starsF(W,H,p,n){for(let i=0;i<n;i++){const x=(i*97.3)%W,y=(i*53.7)%(H*.55),tw=.4+.6*Math.abs(Math.sin(p*1.6+i*1.9));ctx.save();ctx.globalAlpha*=tw;ctx.fillStyle=i%7?'#fff8e0':'#d4e6ff';const s=i%11?2:3;ctx.fillRect(x,y,s,s);ctx.restore()}}
+function b5couple(pose,x,y,sc){if(!drawCouple(pose,x,y,sc))art(A[pose]?pose:'hug1',x,y,sc)}
+function b5hearts(W,H,p,n,y0){for(let i=0;i<n;i++){const q=(p*.25+i/n)%1;ctx.save();ctx.globalAlpha*=.8*(1-q);heart(W*(.3+.4*((i*.37)%1))+Math.sin(p*2+i)*12,y0-q*H*.35,5+(i%3)*2,i%2?'#ff8fb8':'#ff5a8a');ctx.restore()}}
+function b5say(o,t){const f=S.friends[o]||(S.friends[o]={p:NPCS[o]&&NPCS[o].love?300:0,talked:0,gifted:0,met:1});return f}
+
+/* ======== greenhouse ======== */
+const GH_X=19,GH_Y=17,GH_W=4,GH_H=3,GH_COST=2500,GH_WOOD=50,GHW=10,GHH=8;
+SOLID.add(26);
+function ghApply(){const v=S&&S.gh?26:0;for(let y=GH_Y;y<GH_Y+GH_H;y++)for(let x=GH_X;x<GH_X+GH_W;x++)map[y][x]=v}
+const GHC={};
+// the greenhouse building, drawn in a 192 x 172 box with the ground at the bottom edge
+function paintGH(c,night,snow){const rr=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)},el=(x,y,a,b,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fill()};
+  const gl=c.createLinearGradient(0,20,0,146);gl.addColorStop(0,night?'#fff0c0':'#eefafe');gl.addColorStop(1,night?'#f5c978':'#a9dcee');
+  // glass body: gabled roof and walls
+  c.globalAlpha=.92;c.fillStyle=gl;c.beginPath();c.moveTo(0,86);c.lineTo(96,24);c.lineTo(192,86);c.closePath();c.fill();c.fillRect(6,84,180,64);c.globalAlpha=1;
+  // plants seen through the glass
+  for(let i=0;i<9;i++){const x=16+i*20+(i%2)*3;el(x,136,12,11,night?'#4f8a3c':'#5fae4f');el(x-3,130,7,6,night?'#6aa452':'#86c96f')}
+  [[22,131,'#e0404a'],[58,128,'#ff9ac0'],[130,130,'#e0404a'],[168,127,'#ffd44a'],[150,135,'#ff9ac0'],[40,134,'#ffd44a']].forEach(([x,y,col])=>el(x,y,3.2,3.2,col));
+  [[30,40],[66,30],[126,30],[162,40]].forEach(([x,y],i)=>{c.strokeStyle='#8a5a2e';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y+18);c.lineTo(x,y+30);c.stroke();el(x,y+34,7,5,'#c06a3a');el(x,y+29,8,6,i%2?'#6fb85a':'#86c96f')});
+  // glass shine
+  c.save();c.globalAlpha=night?.18:.5;c.fillStyle='#ffffff';[[18,92],[100,92],[140,92]].forEach(([x,y])=>{c.beginPath();c.moveTo(x,y+40);c.lineTo(x+10,y);c.lineTo(x+18,y);c.lineTo(x+8,y+40);c.fill()});
+  c.beginPath();c.moveTo(40,78);c.lineTo(80,46);c.lineTo(88,46);c.lineTo(48,78);c.fill();c.restore();
+  // white frame
+  c.strokeStyle='#fbfaf3';c.lineCap='round';c.lineWidth=3;
+  for(const x of [-4,28,62,96,130,164,196]){c.beginPath();c.moveTo(96,24);c.lineTo(x,86);c.stroke()}
+  c.lineWidth=3.5;for(const x of [6,36,66,126,156,186]){c.beginPath();c.moveTo(x,84);c.lineTo(x,146);c.stroke()}
+  c.beginPath();c.moveTo(6,113);c.lineTo(76,113);c.moveTo(116,113);c.lineTo(186,113);c.stroke();
+  c.lineWidth=6;c.strokeStyle='#ffffff';c.beginPath();c.moveTo(-6,88);c.lineTo(96,22);c.lineTo(198,88);c.stroke();
+  rr(2,82,188,6,'#e9e4d6');rr(2,82,188,2,'#ffffff');
+  // brick base
+  rr(0,146,192,26,'#c99a68');rr(0,146,192,4,'#8a5a2e');c.fillStyle='#a8784a';for(let r=0;r<2;r++)for(let x=(r?10:0);x<192;x+=20)c.fillRect(x,152+r*10,2,9);c.fillRect(0,161,192,2);
+  // double door
+  rr(74,96,44,52,'#8a5a2e');rr(78,100,17,44,night?'#ffe3a0':'#cfeef8');rr(97,100,17,44,night?'#ffe3a0':'#cfeef8');rr(95,98,2,48,'#6e4420');
+  c.save();c.globalAlpha=.5;c.fillStyle='#fff';c.fillRect(81,103,4,20);c.fillRect(100,103,4,20);c.restore();el(92,124,2.2,2.2,'#ffd44a');el(100,124,2.2,2.2,'#ffd44a');rr(70,146,52,5,'#b5aa98');
+  // little heart on the peak
+  c.fillStyle='#ff6f9c';c.beginPath();const hx=96,hy=13,s=6;c.moveTo(hx,hy+s*1.2);c.bezierCurveTo(hx-s*2,hy-s*.2,hx-s*.9,hy-s*1.6,hx,hy-s*.5);c.bezierCurveTo(hx+s*.9,hy-s*1.6,hx+s*2,hy-s*.2,hx,hy+s*1.2);c.fill();
+  if(snow){c.strokeStyle='#ffffff';c.lineWidth=8;c.beginPath();c.moveTo(-6,86);c.lineTo(96,20);c.lineTo(198,86);c.stroke();c.fillStyle='#ffffff';
+    [[20,80],[52,60],[140,60],[172,80]].forEach(([x,y])=>{c.beginPath();c.ellipse(x,y,7,4,0,0,7);c.fill()});rr(0,144,192,5,'#ffffff');el(8,170,16,6,'#ffffff');el(184,170,16,6,'#ffffff');
+    c.fillStyle='#e3eef5';for(const x of [30,70,120,160])c.fillRect(x,88,3,6+(x%7))}}
+function ghCanvas(){const n=isNight(),s=winter(),k=(n?1:0)+''+(s?1:0);if(!GHC[k]){const o=document.createElement('canvas');o.width=384;o.height=344;const c=o.getContext('2d');c.scale(2,2);paintGH(c,n,s);GHC[k]=o}return GHC[k]}
+function drawGHout(){const x0=GH_X*T,y0=(GH_Y+GH_H)*T;E(x0+96,y0-4,104,11,'#00000030');if(isNight()){const g=ctx.createRadialGradient(x0+96,y0-60,10,x0+96,y0-60,150);g.addColorStop(0,'rgba(255,220,140,.35)');g.addColorStop(1,'rgba(255,220,140,0)');ctx.fillStyle=g;ctx.fillRect(x0-60,y0-210,312,240)}ctx.drawImage(ghCanvas(),x0,y0-172,192,172)}
+function ghOffer(o){const wd=S.pouch.wood||0;
+  say('Shawn','"A greenhouse! Glass walls and warm all year, so you can grow anything you like, even in the snow. I need '+GH_COST+' coins for the glass and '+GH_WOOD+' lumber for the frame." (She has '+S.coins+' coins and '+wd+' lumber.)',[['Build the greenhouse',()=>{
+    if(S.coins<GH_COST){say('Shawn','"We are '+(GH_COST-S.coins)+' coins short, Hunnybuns. Glass is pricey. We will get there."');return}
+    if(wd<GH_WOOD){say('Shawn','"I need '+(GH_WOOD-wd)+' more lumber for the frame, gorgeous. The pines in Pinewood make good lumber."');return}
+    S.coins-=GH_COST;S.pouch.wood-=GH_WOOD;ghCut(()=>{S.gh={p:{}};ghApply();S.time=Math.min(1260,S.time+120);
+      [S,o].forEach(e=>{if(solid(Math.floor(e.x/T),Math.floor((e.y-4)/T))){e.x=(e===S?20.4:21.8)*T;e.y=20.6*T;if(e!==S){e.tx=e.x;e.ty=e.y}}});save();
+      say('Shawn','"All done! Your very own greenhouse, Hunnybuns. Anything you plant in there grows in every season, even winter. The rain can\'t reach inside, so give them a drink each day. I love you."')})}],['Not yet',null]])}
+function ghCut(done){SFX.till();playCut({dur:7.2,done,draw(p,W,H){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,winter()?'#dfeef6':'#bfe6f5');g.addColorStop(1,winter()?'#f4f8fb':'#eaf7d6');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    const gy=Math.round(H*.72);ctx.fillStyle=winter()?'#f2f6f9':'#6fb85a';ctx.fillRect(0,gy,W,H-gy);ctx.fillStyle=winter()?'#dfe9f0':'#5aa648';ctx.fillRect(0,gy,W,8);
+    const sc=Math.min(1.7,W*.55/192,H*.5/172),bw=192*sc,bh=172*sc,cx=W/2+30,x0=cx-bw/2,by=gy+12,fin=p>5.2,q=Math.max(0,Math.min(1,(p-.9)/4.1));
+    ctx.save();ctx.beginPath();ctx.rect(0,by-bh*q,W,bh*q+30);ctx.clip();ctx.drawImage(ghCanvas(),x0,by-bh,bw,bh);ctx.restore();
+    if(!fin){ctx.save();ctx.globalAlpha*=Math.max(0,1-q*q*1.1);ctx.strokeStyle='#c98f55';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x0,by);ctx.lineTo(x0,by-bh*.5);ctx.lineTo(x0+bw/2,by-bh*.86);ctx.lineTo(x0+bw,by-bh*.5);ctx.lineTo(x0+bw,by);ctx.stroke();ctx.restore();
+      art('bd_lumber',Math.min(W-40,x0+bw+36),by+8,.5);for(let i=0;i<4;i++){const u=(p*1.1+i/4)%1;ctx.save();ctx.globalAlpha*=.9*(1-u);art('bd_dust',x0+8+i*(bw-16)/3,by-4-u*30,.5+u*.5,.5,.5);ctx.restore()}
+      if(Math.floor(p*4)!==ghCut.k){ghCut.k=Math.floor(p*4);tone(ghCut.k%4===3?330:190,.06,'square',.05);noise(.05,.05,900)}}
+    else for(let i=0;i<7;i++){const a=i*.9+p*1.5,tw=.5+.5*Math.sin(p*6+i*2);ctx.save();ctx.globalAlpha*=tw;art('bd_spark',cx+Math.cos(a)*(bw*.55),by-bh*.5+Math.sin(a)*bh*.5,.5,.5,.5);ctx.restore()}
+    const sx=Math.max(34,x0-40),sy=by+12,saw=!fin&&p>3;E(sx,sy-2,fin?16:24,5,'#00000030');
+    if(A.sh_ham0&&!fin)art(ova((saw?'sh_saw':'sh_ham')+(Math.floor(p*(saw?5:4))%2)),sx,sy,.5);else chr(S.swear&&CH['shawn_'+S.swear]?'shawn_'+S.swear:'shawn',fin?0:2,0,sx,sy+2-(fin?0:Math.abs(Math.sin(p*8))*4));
+    if(fin&&!ghCut.f){ghCut.f=1;SFX.harvest()}if(!fin)ghCut.f=0;
+    caption(fin?'The greenhouse is finished!':p<2.6?'Shawn rolls up his sleeves...':saw?'Saw, saw, saw...':'Pane by pane, the glass goes in...',W,H)}})}
+function ghEnter(){S.scene='gh';S.x=5*T;S.y=7.5*T;S.dir=3;SFX.blip();held.clear();
+  if(!S.firsts.ghin){S.firsts.ghin=1;say('Greenhouse','Warm, bright and smelling of fresh soil. Anything planted in here grows in every season, even winter. The rain can\'t reach inside, so water the beds each day.');albAdd('gh',1600)}}
+function ghExit(){S.scene='farm';S.x=21*T;S.y=20*T+26;S.dir=0;SFX.blip();held.clear()}
+const ghBed=(x,y)=>(y===3||y===5)&&x>=1&&x<=8;
+function ghSolid(tx,ty){if(ty>=GHH&&(tx===4||tx===5))return false;if(tx<0||tx>=GHW||ty<2||ty>=GHH)return true;return tx===0||tx===9}
+function ghAct(tx,ty){if(ty>=GHH){ghExit();return}
+  if(!ghBed(tx,ty)){if((tx===0||tx===9)&&ty>=2)say('',tx===0?'Pots of herbs and ferns, soaking up the sun.':'A shelf of seedlings, each with a little name tag in Shawn\'s handwriting.');return}
+  const k=pk(tx,ty),G=S.gh.p,p=G[k],cx=tx*T+24,cy=ty*T+30;
+  if(!p||!p.c){const c=ORDER[S.sel];if(!(S.seeds[c]>0)){floatText(cx,cy-30,'No '+CROPS[c].name.toLowerCase()+' seeds!','#ffd0d0');SFX.nope();return}
+    startAnim('act',1,4,8,2,()=>{S.seeds[c]--;G[k]={c,g:0,w:!!(p&&p.w),f:0};if(S.seeds[c]<=0)cycleSeed(1);tire(1);SFX.plant();burst(cx,cy,'#e8c060',6,'sq');save()});return}
+  if(p.g>=CROPS[p.c].days){const c=p.c,own=!!M['h_'+c]&&!S.wear;p.harv=own;startAnim(own?'h_'+c:'act',own?0:3,own?8:4,9,own?3:2,()=>{G[k]={c:null,g:0,w:p.w,f:0};if(goldRoll()){S.pouch['g_'+c]=(S.pouch['g_'+c]||0)+1;goldFx(c)}else S.pouch[c]=(S.pouch[c]||0)+1;tire(1);SFX.harvest();burst(S.x,S.y-60,'#ff7aa8',8,'heart');floatText(S.x,S.y-90,'+1 '+CROPS[c].name,'#fff');
+      if(!S.firsts[c]){S.firsts[c]=1;setTimeout(()=>say('Jessi-Cat',FIRST[c]||('My very first '+CROPS[c].name.toLowerCase()+'! Shawn is going to be so proud.')),500)}save()});return}
+  if(!p.w){const lv=S.tl.can||1,xs=lv>=3?[1,2,3,4,5,6,7,8]:lv===2?[tx-1,tx,tx+1]:[tx],ts=xs.filter(x=>ghBed(x,ty)&&G[pk(x,ty)]&&G[pk(x,ty)].c&&!G[pk(x,ty)].w);
+    startAnim('act',2,4,7,2,()=>{ts.forEach(x=>{G[pk(x,ty)].w=true;burst(x*T+24,ty*T+30,'#7cc8ff',ts.length>1?5:10,'drop')});tire(ts.length*WATC[S.tl.can||1]);SFX.water();save()});return}
+  if(S.fert>0&&!p.f){S.fert--;p.f=1;p.g=Math.min(CROPS[p.c].days,p.g+2);SFX.plant();burst(cx,cy,'#b8e986',12,'sq');floatText(cx,cy-30,'Fertilized! Two days ahead ('+S.fert+' left)','#d8ffc8');save();return}
+  floatText(cx,cy-30,'Warm and growing happily','#d8ffc8')}
+function ghDay(){for(const k in S.gh.p){const p=S.gh.p[k];if(p.c&&p.w&&p.g<CROPS[p.c].days)p.g++;p.w=false}}
+function drawGH(t){const W=GHW*T,H=GHH*T,n=isNight(),ev=S.time>=1080&&!n;R(-VW*T,-VH*T,W+2*VW*T,H+2*VH*T,'#1d2a1c');
+  const g=ctx.createLinearGradient(0,0,0,2*T);g.addColorStop(0,n?'#1b2647':ev?'#f6b48e':'#bfe6f5');g.addColorStop(1,n?'#33406e':ev?'#f3d1a8':'#e6f6fb');ctx.fillStyle=g;ctx.fillRect(0,0,W,2*T);
+  if(n){ctx.fillStyle='#fff8e0';for(let i=0;i<22;i++)ctx.fillRect((i*67)%W,(i*29)%(T*1.4),2,2)}
+  ctx.fillStyle=winter()?'#f4f8fb':'#7cbf6a';ctx.beginPath();ctx.moveTo(0,2*T);for(let x=0;x<=W;x+=40)ctx.lineTo(x,2*T-10-Math.sin(x*.05)*6);ctx.lineTo(W,2*T);ctx.fill();
+  for(let x=0;x<=W;x+=T)R(x-2,0,4,2*T,'#f6f3ea');R(0,T-2,W,4,'#f6f3ea');R(0,0,W,5,'#ffffff');
+  ctx.save();ctx.globalAlpha=n?.12:.35;ctx.fillStyle='#fff';for(let x=10;x<W;x+=2*T){ctx.beginPath();ctx.moveTo(x,2*T-6);ctx.lineTo(x+16,6);ctx.lineTo(x+26,6);ctx.lineTo(x+10,2*T-6);ctx.fill()}ctx.restore();
+  for(let y=2;y<GHH;y++)for(let x=0;x<GHW;x++)gt(ctx,A.t_cobble?'t_cobble':'t_path',x,y);
+  R(0,2*T,W,10,'#00000022');
+  for(const by of [3,5]){R(T-6,by*T-6,8*T+12,T+12,'#6e4420');R(T-4,by*T-4,8*T+8,T+8,'#a8703e');for(let x=1;x<=8;x++){const p=S.gh.p[pk(x,by)];spr(p&&p.w?'wet':'tilled',x*T+24,by*T+48.5,.5)}}
+  for(const x of [0,9]){R(x*T+5,2*T+4,T-10,H-2*T-8,'#7a4e2a');for(let y=2;y<GHH;y++)R(x*T+3,y*T+36,T-6,6,'#a8703e')}
+  const ents=[];
+  for(const x of [0,9])for(let y=2;y<GHH;y++){const kk=['f_plant','fern','fl_tulip_3','f_plant','fl_sunflower_3','fern'][(y+x)%6];if(A[kk])ents.push([y*T+38,()=>art(kk,x*T+24,y*T+40,kk==='f_plant'?.4:kk==='fern'?.5:.42)])}
+  for(const k in S.gh.p){const p=S.gh.p[k];if(!p.c||p.harv)continue;const[x,y]=k.split(',').map(Number),st=plantStage(p);
+    ents.push([y*T+40,()=>{if(st===0){ctx.fillStyle='#e8c060';[[16,22],[28,30],[22,34],[32,20]].forEach(([a,b])=>ctx.fillRect(x*T+a,y*T+b,4,4))}else{const sway=st===3?Math.sin(t*2+x)*1:0;spr(p.c+(st-1),x*T+24+sway,y*T+42,.5);if(st===3){const b=Math.sin(t*4+x+y)*2;heart(x*T+40,y*T+4+b,3.5,'#ffffffcc')}}}])}
+  ents.push([S.y,drawPlayer]);petEnts(ents);ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
+  R(-10,0,10,H,'#f6f3ea');R(W,0,10,H,'#f6f3ea');[[-18,4*T],[6*T,W+18]].forEach(([a,b])=>R(a,H-6,b-a,12,'#f6f3ea'));R(4*T,H,2*T,22,n?'#1b2240':winter()?'#eef4f8':'#8cc878');if(A.f_doormat)art('f_doormat',5*T,H-T+26,.5,.5,.5);
+  if(n){ctx.save();ctx.globalCompositeOperation='lighter';[[2.5,2.6],[7.5,2.6]].forEach(([x,y])=>{const r=ctx.createRadialGradient(x*T,y*T,4,x*T,y*T,170);r.addColorStop(0,'rgba(255,210,130,.28)');r.addColorStop(1,'rgba(255,210,130,0)');ctx.fillStyle=r;ctx.fillRect(x*T-170,y*T-170,340,340)});ctx.restore();[[2.5,2.3],[7.5,2.3]].forEach(([x,y])=>{R(x*T-1,0,2,y*T-6,'#5e3a1a');E(x*T,y*T,7,6,'#ffe9a8')})}
+  ctx.font='20px "Jersey 10",sans-serif';ctx.fillStyle='#fff4dc';ctx.textAlign='center';ctx.fillText('Greenhouse',W/2,-14);ctx.textAlign='left';
+  if(playing&&!P.anim&&!dlgOn){const[tx,ty]=facingTile();if(ghBed(tx,ty)||ty>=GHH&&(tx===4||tx===5))corners(tx,ty,t)}}
+SC.gh={w:GHW,h:GHH,solid:ghSolid,draw:drawGH,act:ghAct,edge:()=>{if(S.y>GHH*T+6)ghExit()}};
+const _b5hm=houseMenu;houseMenu=function(o){if(S.gh){_b5hm(o);return}say('Shawn','"What should I build for us, Hunnybuns?"',[['Make the house bigger',()=>_b5hm(o)],['A greenhouse',()=>ghOffer(o)],['Never mind',null]])};
+cv.addEventListener('pointerdown',e=>{if(!playing||!S||S.scene!=='gh'||busy()||DC.on)return;const r=cv.getBoundingClientRect(),lx=(e.clientX-r.left)/r.width*VW*T,ly=(e.clientY-r.top)/r.height*VH*T;
+  const b=barInfo();b.vis.forEach((k,i)=>{const bx=b.x0+i*60;if(lx>bx&&lx<bx+56&&ly>VH*T-64&&ly<VH*T-8){S.sel=ORDER.indexOf(k);SFX.blip()}})});
+
+/* ======== winter fun: the frozen pond ======== */
+const _b5pond=pondAnim;pondAnim=function(t){if(!winter()){_b5pond(t);return}const cx=23.5*T,cy=12.9*T;ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,1.65*T,1.45*T,0,0,7);ctx.clip();
+  const g=ctx.createLinearGradient(0,cy-1.5*T,0,cy+1.5*T);g.addColorStop(0,'#f2fafd');g.addColorStop(1,'#bfe1ee');ctx.fillStyle=g;ctx.fillRect(cx-2*T,cy-2*T,4*T,4*T);
+  ctx.strokeStyle='#ffffffcc';ctx.lineWidth=3;[[-40,-20,30],[-10,14,46],[18,-30,26]].forEach(([dx,dy,l])=>{ctx.beginPath();ctx.moveTo(cx+dx,cy+dy);ctx.lineTo(cx+dx+l,cy+dy-l*.35);ctx.stroke()});
+  ctx.strokeStyle='#9fcbe0';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(cx-30,cy+30);ctx.lineTo(cx-12,cy+18);ctx.lineTo(cx-16,cy+4);ctx.moveTo(cx-12,cy+18);ctx.lineTo(cx+6,cy+24);ctx.stroke();
+  if(S&&S.skateD===S.day){ctx.strokeStyle='#ffffffb0';ctx.lineWidth=1.5;ctx.beginPath();for(let a=0;a<6.3;a+=.1){const x=cx+Math.sin(a)*48,y=cy+Math.sin(a*2)*22;a?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+  const s=(t*.6)%1;ctx.globalAlpha=Math.sin(s*Math.PI);ctx.fillStyle='#fff';ctx.fillRect(cx+20-s*50,cy-24+s*20,3,3);ctx.globalAlpha=1;ctx.restore();
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(cx,cy,1.65*T,1.45*T,0,0,7);ctx.stroke()};
+function skateMenu(){const sh=NPCS.shawn,here=sh&&sh.sc==='farm'&&S.scene==='farm'&&S.time<1320;
+  say('','The pond is frozen solid and smooth as glass. Perfect for skating!',[['Go skating',()=>skate(false)],...(here?[['Skate with Shawn',()=>skate(true)]]:[]),['Not now',null]])}
+function skate(two){if(S.riding)dismount(true);if(two){const o=NPCS.shawn;say('Shawn','"Skating? With you? Hold my paw, Hunnybuns. If I fall, I\'m taking you down with me."')}
+  const tr=[],sp=[];let tw=0,twT=0;tone(659,.1,'triangle',.05);tone(988,.18,'triangle',.05,1,.1);
+  playCut({dur:11,tap(){if(twT>0)return;twT=.7;tw++;tone(784+tw*60,.18,'triangle',.06,1.3);for(let i=0;i<10;i++)sp.push({a:i*.63,r:0,l:.8})},
+    draw(p,W,H){const z=b5z(H),tm=S.time,n=tm>=1170,ev=tm>=1050&&!n;b5sky(W,H,n?'#151d3d':ev?'#f4a98a':'#bfe0f2',n?'#2b3a6e':ev?'#f7c8a8':'#e2f1f8',n?'#46588f':ev?'#fde1c8':'#f5fafc');
+      if(n)b5starsF(W,H,p,60);const gy=H*.42;ctx.fillStyle='#f4f8fb';ctx.beginPath();ctx.moveTo(0,gy+20);for(let x=0;x<=W;x+=30)ctx.lineTo(x,gy+Math.sin(x*.012+1)*16);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+      ctx.fillStyle='#e2ecf3';ctx.fillRect(0,gy+40,W,H);
+      [[.08,.47,.62],[.2,.44,.5],[.84,.45,.58],[.95,.5,.66]].forEach(([fx,fy,s],i)=>art(i%2?'pine':'tree_wi',W*fx,H*fy+30*z,s*z));art('snowman',W*.9,H*.86,.55*z);
+      if(A.slantern){art('slantern',W*.1,H*.88,.55*z);if(n||ev){ctx.save();ctx.globalCompositeOperation='lighter';const r=ctx.createRadialGradient(W*.1,H*.8,4,W*.1,H*.8,90*z);r.addColorStop(0,'rgba(255,210,130,.45)');r.addColorStop(1,'rgba(255,210,130,0)');ctx.fillStyle=r;ctx.fillRect(0,0,W,H);ctx.restore()}}
+      const cx=W/2,cy=H*.7,rx=W*.4,ry=H*.2;ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.clip();const ig=ctx.createLinearGradient(0,cy-ry,0,cy+ry);ig.addColorStop(0,n?'#9fc0d8':'#f4fbfe');ig.addColorStop(1,n?'#6f93b5':'#b6dcec');ctx.fillStyle=ig;ctx.fillRect(cx-rx,cy-ry,rx*2,ry*2);
+      ctx.strokeStyle='#ffffff88';ctx.lineWidth=4;[[-.5,-.3],[.1,.2],[.4,-.4]].forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(cx+a*rx,cy+b*ry);ctx.lineTo(cx+a*rx+60*z,cy+b*ry-20*z);ctx.stroke()});
+      ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;ctx.beginPath();tr.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();ctx.restore();
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.stroke();
+      const a=p*.75,x=cx+Math.sin(a)*rx*.62,y=cy+12*z+Math.sin(a*2)*ry*.42,dx=Math.cos(a);if(!tr.length||Math.hypot(tr[tr.length-1][0]-x,tr[tr.length-1][1]-y)>6){tr.push([x,y+2]);if(tr.length>90)tr.shift()}
+      if(twT>0)twT-=1/60;const spin=twT>0?Math.cos((1-twT/.7)*Math.PI*4):1;
+      E(x,y,(two?34:20)*z,7*z,'#00000030');ctx.save();ctx.translate(x,y);ctx.scale((dx<0?-1:1)*spin,1);
+      if(two)b5couple('dance',0,0,.66*z);else{const ox=S.x,oy=S.y,od=S.dir,om=P.moving,ow=P.wf;S.x=0;S.y=0;S.dir=0;P.moving=true;P.wf=Math.floor(p*3)%2?1:3;ctx.scale(1.25*z,1.25*z);drawPlayer();S.x=ox;S.y=oy;S.dir=od;P.moving=om;P.wf=ow}ctx.restore();
+      sp.forEach(s=>{s.r+=2.2;s.l-=1/60;if(s.l>0){ctx.save();ctx.globalAlpha*=Math.max(0,s.l);ctx.fillStyle=s.a%1.2<.6?'#fff8c8':'#ffc2d6';ctx.fillRect(x+Math.cos(s.a)*s.r*z,y-50*z+Math.sin(s.a)*s.r*.6*z,5,5);ctx.restore()}});
+      if(two)b5hearts(W,H,p,4,y-90*z);
+      ctx.font='22px "Jersey 10",sans-serif';ctx.fillStyle=n?'#fff4dc':'#5e3a1a';ctx.textAlign='left';ctx.fillText('Twirls: '+tw,16,30);
+      caption(p<2.4?(two?'Shawn takes her paw, and off they glide...':'Jessi-Cat laces up her skates...'):p<8.6?'Whee! Tap Do it to twirl!':(two?'Gliding across the ice, together.':'What a lovely skate!'),W,H)},
+    done(){const first=S.skateD!==S.day;S.skateD=S.day;S.time=Math.min(1380,S.time+60);
+      if(first){const e=Math.min(40,20+tw*4);rest(e);floatText(S.x,S.y-100,'+'+e+' energy','#d8ffc8');if(two){const f=b5say('shawn');f.p+=20}}
+      if(two)say('Shawn',tw>=5?'"'+tw+' twirls! You\'re basically a figure skater now, Hunnybuns. And the prettiest one on any pond."':'"That was so much fun. My favorite part was holding your paw the whole time. I love you."');
+      else say('',tw>=5?'Jessi-Cat spun '+tw+' twirls! Her cheeks are pink and her heart is happy.':'Jessi-Cat glides home with pink cheeks and a big smile.');
+      SFX.harvest();save()}});albAdd(two?'skate2':'skate',4200)}
+
+/* ======== winter fun: snowball fights ======== */
+const SNW=10,SNH=9,FORTS=[[3,2],[3,5],[6,2],[6,5]];
+const isFort=(x,y)=>FORTS.some(f=>f[0]===x&&f[1]===y);
+function snowSolid(tx,ty){if(tx<1||tx>3||ty<1||ty>7)return true;return isFort(tx,ty)}
+let SB=null;
+function snowStart(k){const o=NPCS[k];if(!o)return;if(S.riding)dismount(false);
+  SB={k,n:o.n,me:0,op:0,balls:[],cool:0,flash:0,over:0,endT:0,next:2.4,from:{sc:S.scene,x:S.x,y:S.y,shop:S.shop},
+    o:{ch:o.ch||k,x:7.5*T,y:4.6*T,tx:7.5*T,ty:4.6*T,dir:1,hold:1.4,f:-1},tgt:null,spd:k==='shawn'?100:130,rate:k==='shawn'?[2,3.1]:[1.5,2.5],bsp:k==='shawn'?360:440,spr:k==='shawn'?30:18};
+  S.scene='snow';S.x=1.9*T;S.y=4.6*T;S.dir=2;held.clear();SFX.blip();
+  say(o.n,k==='shawn'?'"Snowball fight! First to five hits wins. Loser makes the cocoa. Ready, Hunnybuns?"':'"Snowball fight! First to five hits wins! Just so you know, I am really, really good at this."');
+  say('','Tap Do it to throw a snowball. Duck behind your snow fort to dodge!');if(!S.firsts.snowfight){S.firsts.snowfight=1;albAdd('snow',6500)}}
+function snowBall(x,y,tx,ty,sp,mine){const d=Math.max(60,Math.hypot(tx-x,ty-y));SB.balls.push({x,y,vx:(tx-x)/d*sp,vy:(ty-y)/d*sp,d,tr:0,sp,mine,z:0})}
+function snowThrow(){if(!SB||SB.over||SB.cool>0||dlgOn)return;SB.cool=.8;S.dir=2;const o=SB.o;snowBall(S.x+12,S.y-4,o.x,o.y-4,560,1);tone(420,.1,'triangle',.05,.5)}
+function snowSplat(x,y,big){burst(x,y,'#ffffff',big?14:7,'sq');tone(big?160:220,.1,'triangle',.06,.6)}
+function snowFree(x,y){const tx=Math.floor(x/T),ty=Math.floor((y-4)/T);return tx>=6&&tx<=8&&ty>=1&&ty<=7&&!isFort(tx,ty)}
+function snowUpdate(dt){if(!SB){S.scene='farm';S.x=10*T;S.y=6.6*T;return}if(dlgOn||shopOn)return;const o=SB.o;SB.cool-=dt;SB.flash-=dt;
+  for(let i=SB.balls.length;i--;){const b=SB.balls[i];b.tr+=b.sp*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;const u=b.tr/b.d;b.z=u<=1?4*30*u*(1-u):-(u-1)*90;
+    const tx=Math.floor(b.x/T),ty=Math.floor(b.y/T);let gone=u>1.35||b.x<0||b.x>SNW*T||b.y<T*.6||b.y>(SNH-1)*T;
+    if(!gone&&isFort(tx,ty)&&(b.mine?tx>=5:tx<=4)){snowSplat(b.x,b.y-24,0);gone=true}
+    else if(!gone&&u>.35&&!SB.over){const tg=b.mine?o:S;if(Math.hypot(b.x-tg.x,b.y-(tg.y-4))<26){gone=true;snowSplat(tg.x,tg.y-50,1);
+      if(b.mine){SB.me++;o.hold=.35;SB.next=Math.min(SB.next,.7+Math.random()*.6);floatText(o.x,o.y-110,['Splat!','Got him!','Bullseye!','Right on!'][SB.me%4],'#e8f6ff')}else{SB.op++;SB.flash=.5;floatText(S.x,S.y-110,['Brr!','Eep!','Cold!','Oof!'][SB.op%4],'#e8f6ff')}
+      if(SB.me>=5||SB.op>=5){SB.over=1;SB.endT=1.3;SFX[SB.me>=5?'harvest':'nope']()}}}
+    if(gone){if(u>1.3)snowSplat(b.x,b.y,0);SB.balls.splice(i,1)}}
+  if(SB.over){SB.endT-=dt;if(SB.endT<=0)snowEnd();return}
+  if(o.hold>0){o.hold-=dt;o.tx=o.x;o.ty=o.y;o.dir=1}
+  else{if(!SB.tgt||Math.hypot(SB.tgt[0]-o.x,SB.tgt[1]-o.y)<6){let x,y,n=0;do{x=(6.2+Math.random()*2.6)*T;y=(1.5+Math.random()*6.2)*T}while(!snowFree(x,y)&&++n<30);SB.tgt=[x,y]}
+    const dx=SB.tgt[0]-o.x,dy=SB.tgt[1]-o.y,d=Math.hypot(dx,dy)||1,st=Math.min(d,SB.spd*dt),nx=o.x+dx/d*st,ny=o.y+dy/d*st;
+    if(snowFree(nx,ny)){o.x=nx;o.y=ny;o.tx=o.x+dx/d*10;o.ty=o.y+dy/d*10;o.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}else SB.tgt=null;
+    SB.next-=dt;if(SB.next<=0){SB.next=SB.rate[0]+Math.random()*(SB.rate[1]-SB.rate[0]);o.hold=.4;o.dir=1;snowBall(o.x-12,o.y-4,S.x+(Math.random()-.5)*SB.spr,S.y-4+(Math.random()-.5)*SB.spr,SB.bsp,0);tone(300,.1,'triangle',.04,.6)}}}
+function snowEnd(){const s=SB,win=s.me>=5,k=s.k,o=NPCS[k],f=b5say(k),first=S.snowD!==S.day,back=s.from;SB=null;
+  S.scene=back.sc;S.x=back.x;S.y=back.y;if(back.sc==='shop')S.shop=back.shop;if(back.sc==='town'&&typeof townSnap==='function')townSnap();held.clear();S.time=Math.min(1380,S.time+30);
+  let prize='';if(first){S.snowD=S.day;f.p+=15;S.pouch.cocoa=(S.pouch.cocoa||0)+1;if(win){S.coins+=150;prize=' (+150 coins and a hot cocoa)'}else prize=' (+1 hot cocoa)';SFX.coin()}
+  if(win)S.snowW=(S.snowW||0)+1;
+  const L=k==='shawn'?(win?'"You got me! I surrender, Hunnybuns. You throw like a pro. Now come here and warm up my frozen paws."':'"Ha! Got you! Don\'t be mad, gorgeous. I\'ll make the cocoa anyway. Extra marshmallows, just for you."')
+    :(win?'"Aww, you beat me! You\'re the snowball champion of Pawsley Village!"':'"I win! I win! Don\'t feel bad, I practice every single day. Rematch tomorrow?"');
+  say(o.n,L);say('',(win?'Jessi-Cat wins ':o.n+' wins ')+Math.max(s.me,s.op)+' to '+Math.min(s.me,s.op)+'!'+prize);save()}
+function drawSnow(t){const W=SNW*T,H=SNH*T;R(-VW*T,-VH*T,W+2*VW*T,H+2*VH*T,'#e9f1f5');for(let y=0;y<SNH;y++)for(let x=0;x<SNW;x++)gt(ctx,'grass_wi',x,y);
+  ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(W/2,H/2,W*.42,H*.36,0,0,7);ctx.fill();ctx.restore();
+  for(let y=1;y<=7;y++){R(5*T-2,y*T+4,4,34,'#7a4e2a');E(5*T,y*T+4,4,3,'#a8703e')}ctx.strokeStyle='#e0405a';ctx.lineWidth=2;ctx.beginPath();for(let y=1;y<=7;y++){ctx.moveTo(5*T,y*T+10);ctx.quadraticCurveTo(5*T+4,y*T+34,5*T,(y+1)*T+10)}ctx.stroke();
+  const ents=[];for(let x=0;x<SNW;x++){ents.push([T-4,()=>tree(x*T+24,T-2)]);ents.push([(SNH-1)*T+44,()=>tree(x*T+24,(SNH-1)*T+46)])}
+  for(let y=1;y<SNH-1;y+=2){ents.push([y*T+40,()=>art('bush_wi',12,y*T+44,.5)]);ents.push([y*T+40,()=>art('bush_wi',W-12,y*T+44,.5)])}
+  FORTS.forEach(([fx,fy])=>ents.push([fy*T+40,()=>{const x=fx*T+24,y=fy*T+42;E(x,y,26,7,'#00000025');ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(x-24,y);ctx.lineTo(x-22,y-30);ctx.quadraticCurveTo(x,y-40,x+22,y-30);ctx.lineTo(x+24,y);ctx.fill();
+    ctx.fillStyle='#d6e6f0';ctx.fillRect(x-24,y-6,48,6);ctx.strokeStyle='#c4d8e6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-23,y-15);ctx.lineTo(x+23,y-15);ctx.moveTo(x-6,y-30);ctx.lineTo(x-6,y-15);ctx.moveTo(x+8,y-15);ctx.lineTo(x+8,y-2);ctx.stroke()}]));
+  if(A.snowman)ents.push([2*T-6,()=>art('snowman',5*T,2*T-4,.42)]);
+  if(SB){const o=SB.o;ents.push([o.y,()=>person(o,t)]);SB.balls.forEach(b=>ents.push([b.y+2,()=>{const sh=Math.max(.3,1-b.z/60);E(b.x,b.y,6*sh,2.5*sh,'#00000028');const y=b.y-26-b.z;E(b.x,y,6,6,'#ffffff');E(b.x+1.5,y+1.5,4,4,'#dbe9f2');E(b.x-1.5,y-1.5,2.2,2.2,'#ffffff')}]))}
+  ents.push([S.y,()=>{if(SB&&SB.flash>0&&Math.floor(SB.flash*14)%2)ctx.globalAlpha=.5;drawPlayer();ctx.globalAlpha=1}]);ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]())}
+function snowHud(){const W=VW*T,H=VH*T,s=SB;if(!s)return;const w=300,x=W/2-w/2,y=H-58;panel(x,y,w,46);ctx.font='22px "Jersey 10",sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
+  ctx.fillStyle='#c0466f';ctx.fillText('Jessi-Cat',x+60,y+16);ctx.fillStyle='#3b2414';ctx.fillText(s.n,x+w-60,y+16);ctx.font='26px "Jersey 10",sans-serif';ctx.fillText(s.me+'  –  '+s.op,x+w/2,y+23);
+  for(let i=0;i<5;i++){E(x+24+i*18,y+34,5,5,i<s.me?'#ff8fb8':'#e8dcc8');E(x+w-96+i*18,y+34,5,5,i<s.op?'#7cc8ff':'#e8dcc8')}ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+SC.snow={w:SNW,h:SNH,solid:snowSolid,draw:drawSnow,act:()=>snowThrow(),update:snowUpdate,edge:()=>{}};
+
+/* ======== date nights with Shawn ======== */
+const dateWeek=()=>Math.floor((S.day-1)/7);
+function dateMenu(o){if(S.dateW===dateWeek()){say('Shawn','"We already had our date night this week, Hunnybuns. Best night of my whole week. Next week I am planning something extra special."');return}
+  if(S.time>=1380){say('Shawn','"It\'s so late, gorgeous. Let\'s save date night for another evening. Bed?"');return}
+  const wx=S.weather||'sun',wet=wx==='rain'||wx==='storm',clear=wx==='sun'||wx==='wind',ch=[];
+  if(!winter()&&!wet)ch.push(['Picnic by the pond',()=>dateGo('picnic')]);if(clear)ch.push(['Stargazing',()=>dateGo('stars')]);ch.push(['Movie night',()=>dateGo('movie')]);ch.push(['Maybe later',null]);
+  say('Shawn','"Date night! Just you and me, Hunnybuns. What should we do?"'+(wet?' (It\'s too wet out for a picnic or the stars tonight.)':!clear?' (It\'s snowing too hard for the stars, but movie night sounds cozy.)':winter()?' (Too chilly for a picnic, but the winter stars are bright.)':''),ch)}
+function dateGo(k){S.dateW=dateWeek();S.dates=(S.dates||0)+1;const se=curSeason(),D={
+  picnic:{dur:10,draw(p,W,H){const z=b5z(H),gy=H*.62;b5sky(W,H,'#ffa98a','#ffd3a0','#fde9c4');const sg=ctx.createRadialGradient(W*.78,gy-20,6,W*.78,gy-20,120*z);sg.addColorStop(0,'#fff6cc');sg.addColorStop(1,'rgba(255,240,200,0)');ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);E(W*.78,gy-20,26*z,26*z,'#fff1b8');
+      ctx.fillStyle='#9cc98a';ctx.beginPath();ctx.moveTo(0,gy);for(let x=0;x<=W;x+=30)ctx.lineTo(x,gy-18-Math.sin(x*.01)*14);ctx.lineTo(W,gy);ctx.fill();const gg=ctx.createLinearGradient(0,gy,0,H);gg.addColorStop(0,'#86c46c');gg.addColorStop(1,'#5fa24e');ctx.fillStyle=gg;ctx.fillRect(0,gy,W,H-gy);
+      E(W*.16,gy+60*z,120*z,34*z,'#7fc3e6');E(W*.16,gy+56*z,110*z,28*z,'#9ad3ee');art('lily',W*.12,gy+60*z,.5*z);art('lily',W*.22,gy+66*z,.45*z);
+      art('tree_'+SK[se],W*.88,gy+40*z,.85*z);if(A.flower)art('flower',W*.3,gy+120*z,.5*z);
+      const bx=W*.55,by=gy+96*z,bw=270*z,bh=62*z;ctx.save();ctx.translate(bx,by);ctx.transform(1,0,-.35,1,0,0);ctx.fillStyle='#e45a6a';ctx.fillRect(-bw/2,-bh/2,bw,bh);ctx.fillStyle='rgba(255,255,255,.45)';for(let i=-bw/2;i<bw/2;i+=18*z)ctx.fillRect(i,-bh/2,9*z,bh);for(let j=-bh/2;j<bh/2;j+=18*z)ctx.fillRect(-bw/2,j,bw,9*z);ctx.restore();
+      ctx.fillStyle='#a8703e';ctx.fillRect(bx+70*z,by-36*z,46*z,30*z);ctx.strokeStyle='#7a4e2a';ctx.lineWidth=4*z;ctx.beginPath();ctx.arc(bx+93*z,by-36*z,18*z,Math.PI,0);ctx.stroke();
+      [['i_pie',-86,6],['i_lunch',-40,14],['i_cupcake',128,10]].forEach(([k,dx,dy])=>{if(A[k])art(k,bx+dx*z,by+dy*z,.34*z)});
+      b5couple('hug1',bx-8*z,by+8*z,.62*z);b5hearts(W,H,p,5,by-120*z);
+      if(se===1)for(let i=0;i<10;i++){const fx=(i*97+p*14)%W,fy=gy+((i*53)%(H-gy))-Math.sin(p+i)*10;ctx.fillStyle=`rgba(255,240,140,${.5+.5*Math.sin(p*3+i)})`;ctx.fillRect(fx,fy,3,3)}
+      caption(p<3.2?'A picnic by the pond, just the two of them.':p<6.6?'"I packed all your favorites, Hunnybuns."':'"The sunset is pretty. But I\'m only looking at you."',W,H)}},
+  stars:{dur:10.5,draw(p,W,H){const z=b5z(H),gy=H*.66;b5sky(W,H,'#0b1230','#1f2d5c','#3b4f86');for(let i=0;i<6;i++){ctx.save();ctx.globalAlpha*=.05;ctx.fillStyle='#d8e0ff';ctx.beginPath();ctx.ellipse(W*.55,H*.26,W*(.75-i*.08),(70-i*10)*z,-.35,0,7);ctx.fill();ctx.restore()}b5starsF(W,H,p,140);
+      E(W*.16,H*.17,24*z,24*z,'#fff4c8');E(W*.16+10*z,H*.17-6*z,22*z,22*z,'#1a2650');
+      if(p>4&&p<5.4){const q=(p-4)/1.4,x=W*(.25+q*.5),y=H*(.08+q*.2);ctx.save();const g=ctx.createLinearGradient(x,y,x-110*z,y-50*z);g.addColorStop(0,'rgba(255,255,230,.95)');g.addColorStop(1,'rgba(255,255,230,0)');ctx.strokeStyle=g;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-110*z,y-50*z);ctx.stroke();ctx.restore()}
+      ctx.fillStyle=winter()?'#c9d6e6':'#1f3a32';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,gy+40*z);ctx.quadraticCurveTo(W*.5,gy-60*z,W,gy+50*z);ctx.lineTo(W,H);ctx.fill();
+      art('pine',W*.86,gy+60*z,.7*z);art('pine',W*.95,gy+90*z,.6*z);
+      ctx.save();ctx.translate(W*.5,gy+2*z);ctx.transform(1,0,-.3,1,0,0);ctx.fillStyle='#6a7fc0';ctx.fillRect(-90*z,-14*z,180*z,40*z);ctx.restore();
+      b5couple('hug0',W*.5,gy+18*z,.62*z);ctx.fillStyle='rgba(20,30,80,.28)';ctx.fillRect(0,gy-140*z,W,H);
+      if(se===1)for(let i=0;i<14;i++){const fx=(i*83+p*10)%W,fy=gy+((i*41)%(H-gy))-Math.sin(p*1.3+i)*14;ctx.fillStyle=`rgba(255,240,140,${.4+.6*Math.abs(Math.sin(p*2.4+i))})`;ctx.fillRect(fx,fy,3,3)}
+      caption(p<3.8?'Under a sky full of stars...':p<7?'A shooting star! They make a wish together.':'"I wished for a hundred more nights just like this one."',W,H)}},
+  movie:{dur:10,draw(p,W,H){const z=b5z(H),gy=H*.8;ctx.fillStyle='#e9cdb4';ctx.fillRect(0,0,W,gy);ctx.fillStyle='rgba(255,255,255,.18)';for(let x=0;x<W;x+=40*z)ctx.fillRect(x,0,18*z,gy);ctx.fillStyle='#a8703e';ctx.fillRect(0,gy,W,H-gy);ctx.fillStyle='#8a5a2e';for(let x=0;x<W;x+=70*z)ctx.fillRect(x,gy,3,H-gy);ctx.fillRect(0,gy,W,6);
+      const wx=W*.72,wy=H*.12,ww=120*z,wh=100*z;ctx.fillStyle='#1b2647';ctx.fillRect(wx,wy,ww,wh);ctx.fillStyle='#fbf6ea';ctx.fillRect(wx-6,wy-6,ww+12,6);ctx.fillRect(wx-6,wy+wh,ww+12,8);ctx.fillRect(wx+ww/2-3,wy,6,wh);ctx.fillRect(wx-6,wy,6,wh);ctx.fillRect(wx+ww,wy,6,wh);
+      ctx.save();ctx.beginPath();ctx.rect(wx,wy,ww,wh);ctx.clip();ctx.fillStyle='#fff8e0';for(let i=0;i<14;i++)ctx.fillRect(wx+(i*37)%ww,wy+(i*23)%wh,2,2);ctx.restore();
+      if(A.f_rug_round)art('f_rug_round',W*.5,gy+70*z,1.3*z,.5,.5);if(A.f_painting)art('f_painting',W*.42,H*.3,.9*z,.5,.5);if(A.f_lamp)art('f_lamp',W*.86,gy+14*z,1.1*z);if(A.f_plant)art('f_plant',W*.96,gy+30*z,.9*z);const tx=W*.12,ty=gy-6*z;ctx.fillStyle='#6e4420';ctx.fillRect(tx-70*z,ty-40*z,140*z,46*z);ctx.fillStyle='#8a5a2e';ctx.fillRect(tx-70*z,ty-40*z,140*z,6*z);ctx.fillStyle='#2b2b33';ctx.fillRect(tx-64*z,ty-136*z,128*z,92*z);{const fc=['#7ab8ff','#ffb4dc','#b4ffc8'][Math.floor(p/2.2)%3],sg=ctx.createLinearGradient(0,ty-130*z,0,ty-50*z);sg.addColorStop(0,fc);sg.addColorStop(1,'#ffffff');ctx.fillStyle=sg;ctx.fillRect(tx-58*z,ty-130*z,116*z,80*z);heart(tx,ty-96*z+Math.sin(p*2)*4,7*z,'#ff5a8a')}const cx=W*.55,cs=1.55*z;if(A.f_loveseat)art('f_loveseat',cx,gy+20*z,cs);else{ctx.fillStyle='#c0466f';ctx.fillRect(cx-150*z,gy-90*z,300*z,90*z)}b5couple('hug1',cx,gy-46*z,.82*z);ctx.fillStyle='#f39cb5';ctx.beginPath();ctx.roundRect(cx-150*z,gy-78*z,300*z,92*z,22*z);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<6;i++)ctx.fillRect(cx-132*z+i*52*z,gy-74*z,7*z,86*z);ctx.fillStyle='#e07a9a';ctx.fillRect(cx-150*z,gy-80*z,300*z,8*z);const bx=cx+96*z,by=gy-88*z;ctx.fillStyle='#e0405a';ctx.beginPath();ctx.moveTo(bx-24*z,by);ctx.lineTo(bx+24*z,by);ctx.lineTo(bx+17*z,by+30*z);ctx.lineTo(bx-17*z,by+30*z);ctx.fill();for(let i=0;i<8;i++)E(bx-18*z+i*5*z,by-3*z-(i%3)*3*z,6.5*z,5.5*z,'#fffaf0');ctx.fillStyle='#fff';ctx.fillRect(bx-12*z,by+5*z,6*z,22*z);ctx.fillRect(bx+5*z,by+5*z,6*z,22*z);const fl=.5+.5*Math.sin(p*7)*Math.sin(p*3.1),c=['120,170,255','255,180,220','180,255,200'][Math.floor(p/2.2)%3];ctx.fillStyle=`rgba(${c},${.1+.1*fl})`;ctx.fillRect(0,0,W,H);
+      const tg=ctx.createRadialGradient(W*.12,gy-90*z,10,W*.12,gy-90*z,W*.55);tg.addColorStop(0,`rgba(${c},${.35+.15*fl})`);tg.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=tg;ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='rgba(15,10,35,.22)';ctx.fillRect(0,0,W,H);if(p>7.2)b5hearts(W,H,p,3,gy-180*z);
+      caption(p<3.2?'Movie night! Popcorn, a blanket, and Shawn.':p<6.6?'"I picked a romance. Don\'t tell anyone I cried."':'Jessi-Cat falls asleep on his shoulder.',W,H)}}}[k];
+  tone(523,.3,'triangle',.05);tone(659,.3,'triangle',.05,1,.25);tone(784,.5,'triangle',.05,1,.5);
+  playCut({...D,done(){rest(100);S.hp=Math.min(100,S.hp+10);const f=b5say('shawn');f.p+=40;
+    if(k==='picnic'){S.time=Math.min(1260,Math.max(S.time+90,1110));S.pouch.pie=(S.pouch.pie||0)+1;say('Shawn','"Best picnic ever. I saved you the last slice of berry pie, Hunnybuns. I love you."');say('','Energy restored! Shawn sent her home with a berry pie.')}
+    if(k==='stars'){S.time=Math.min(1350,Math.max(S.time+60,1290));S.wish=1;say('Shawn','"Whatever you wished for, I hope it comes true. Mine already did. It\'s you."');say('','Energy restored! Their wish on the shooting star might come true by morning...')}
+    if(k==='movie'){S.time=Math.min(1350,Math.max(S.time+120,1230));S.pouch.cocoa=(S.pouch.cocoa||0)+1;say('Shawn','"You fell asleep before the ending. I didn\'t mind one bit. You\'re cute when you snore, Hunnybuns."');say('','Energy restored! There\'s a hot cocoa left for her too.')}
+    SFX.harvest();save()}});albAdd('d_'+k,4600)}
+
+/* ======== memory frames: Shawn's photos, hidden around the valley ======== */
+// each frame shows up once its photo (img) is filled in
+const MEMS=[
+ {id:'m1',sc:'farm',x:1,y:12,at:'on the farm',t:'',n:'',img:''},
+ {id:'m2',sc:'woods',x:4,y:15,at:'in Whisker Woods',t:'',n:'',img:''},
+ {id:'m3',sc:'town',x:38,y:25,at:'in Pawsley Village',t:'',n:'',img:''},
+ {id:'m4',sc:'beach',x:27,y:2,at:'on Sunny Beach',t:'',n:'',img:''},
+ {id:'m5',sc:'forest',x:27,y:16,at:'in Pinewood',t:'',n:'',img:''},
+ {id:'m6',sc:'farm',x:20,y:2,at:'on the farm',t:'',n:'',img:''},
+ {id:'m7',sc:'woods',x:25,y:5,at:'in Whisker Woods',t:'',n:'',img:''},
+ {id:'m8',sc:'forest',x:3,y:6,at:'in Pinewood',t:'',n:'',img:''}];
+// on the live site, memories.json (next to letters.json) fills the frames: {"memories":[{"img":"memories/1.jpg","title":"...","note":"..."}]}
+(async()=>{try{if(location.protocol==='file:')return;const r=await fetch('memories.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();(j.memories||[]).slice(0,MEMS.length).forEach((m,i)=>{if(m&&m.img){MEMS[i].img=m.img;MEMS[i].t=m.title||'';MEMS[i].n=m.note||''}})}catch(e){}})();
+const MEMNOTE=['"One of my favorite pictures of us. I could look at it all day."','"Every time I see this one, I fall for you all over again."','"Look how happy we are. You make every day like this, Hunnybuns."','"I keep this one in my head for the hard days. It always works."'];
+const memLive=()=>MEMS.filter(m=>m.img);
+const memWait=sc=>S&&memLive().filter(m=>m.sc===sc&&!(S.mem&&S.mem[m.id]));
+function memDraw(sc,t){const L=memWait(sc);if(!L||!L.length)return;L.forEach(m=>{const x=m.x*T+24,y=m.y*T+40,b=Math.sin(t*2.4+m.x)*2;E(x,y,15,5,'#00000030');
+  ctx.save();ctx.translate(x,y-18+b);ctx.rotate(-.08);R(-15,-18,30,26,'#c98f55');R(-12,-15,24,20,'#fff4dc');R(-10,-13,20,16,'#ffc2d6');heart(0,-5,3.5,'#ff5a8a');R(-15,-18,30,3,'#e2b07a');ctx.restore();
+  const s=(t*.8+m.x*.1)%1;ctx.save();ctx.globalAlpha=Math.sin(s*Math.PI);if(A.x_sparkle)art('x_sparkle',x+14,y-44-s*10,.35);else{ctx.fillStyle='#fff8c8';ctx.fillRect(x+12,y-44-s*10,4,4)}ctx.restore()})}
+['woods','town','beach','forest'].forEach(k=>{const d=SC[k].draw;SC[k].draw=function(t){d(t);memDraw(k,t)}});
+function memNear(){const L=memWait(S.scene);if(!L)return null;const[tx,ty]=facingTile();return L.find(m=>(tx===m.x&&ty===m.y)||Math.hypot(S.x-(m.x*T+24),S.y-(m.y*T+38))<44)||null}
+function memFind(m){if(!S.mem)S.mem={};S.mem[m.id]=S.day;SFX.harvest();burst(S.x,S.y-70,'#ff8fb8',16,'heart');const L=memLive(),n=L.filter(x=>S.mem[x.id]).length,i=MEMS.indexOf(m);
+  openPanel('A memory frame',`<div class="letter"><p style="text-align:center;margin:0 0 10px"><img class="lphoto" src="${m.img}" alt=""></p><p style="margin:0 0 6px"><b>${escH(m.t||'One of our moments')}</b></p><p style="margin:0">${escH(m.n||MEMNOTE[i%MEMNOTE.length])}</p><p style="text-align:right;margin:6px 0 0">Love, Shawn</p></div><p class="dhelp">Memory ${n} of ${L.length} found. It's saved in the Memories book in her pouch.</p>`);save()}
+function openMems(){const L=memLive(),n=L.filter(m=>S.mem&&S.mem[m.id]).length;
+  openPanel('Memories ('+n+'/'+L.length+')','<p class="dhelp">Picture frames Shawn hid around the valley, each with one of his favorite photos of the two of them.</p><div class="b2row"><button data-pouch>Back to the pouch</button></div><div class="alb">'+L.map((m,i)=>{const got=S.mem&&S.mem[m.id];
+    return `<figure>${got?`<img src="${m.img}" alt="">`:'<div class="albph">?</div>'}<figcaption>${got?escH(m.t||'One of our moments'):'Hidden somewhere '+escH(m.at)}<small>${got?'Found '+dateStr(got):'Not found yet'}</small></figcaption></figure>`}).join('')+'</div>')}
+const _b5pouch=openPouch;openPouch=function(f){_b5pouch(f);if(!S||!memLive().length||!$('panelOv').classList.contains('on'))return;const r=document.querySelector('#pBody .b2row');if(r&&!r.querySelector('[data-mems]'))r.insertAdjacentHTML('beforeend','<button data-mems>🖼️ Memories</button>')};
+$('pBody').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.hasAttribute('data-mems'))openMems()});
+
+/* ======== hooks ======== */
+const _b5fe=b4FarmEnts;b4FarmEnts=function(ents,t){_b5fe(ents,t);if(!S)return;if(S.gh)ents.push([(GH_Y+GH_H)*T-2,drawGHout]);const L=memWait('farm');if(L&&L.length)ents.push([0,()=>memDraw('farm',t)])};
+function b5Fun(o){const w=winter(),farm=S.scene==='farm';
+  say('Shawn','"What did you have in mind, Hunnybuns?"',[['Date night',()=>dateMenu(o)],...(w?[['Snowball fight!',()=>snowStart('shawn')]]:[]),...(w&&farm?[['Go skating together',()=>{if(S.time>=1320)say('Shawn','"It\'s too dark for skating now, gorgeous. Tomorrow?"');else skate(true)}]]:[]),['Never mind',null]])}
+const _b5talk=talkTo;talkTo=function(o){const _s=say;say=function(w,txt,ch){if(ch&&ch.length>2){const i=ch.findIndex(c=>c&&c[0]==='Give a gift');if(i>=0){const ex=o.love?[['Let\'s do something',()=>b5Fun(o)]]:o.k==='pip'&&winter()&&S.scene==='town'?[['Snowball fight?',()=>snowStart('pip')]]:[];if(ex.length)ch=ch.slice(0,i).concat(ex,ch.slice(i))}}return _s(w,txt,ch)};try{return _b5talk(o)}finally{say=_s}};
+const _b5act=act;act=function(){if(CUT&&CUT.tap&&!dlgOn){CUT.tap();return}
+  if(S&&playing&&!busy()){if(S.scene==='snow'){snowThrow();return}
+    const m=memNear();if(m){memFind(m);return}
+    if(S.scene==='farm'){const[tx,ty]=facingTile(),v=(map[ty]||[])[tx];if(v===26&&ty===GH_Y+GH_H-1&&(tx===20||tx===21)){ghEnter();return}if(v===26){say('','The greenhouse glass is warm in the sun. The door is in the middle.');return}
+      if(v===6&&winter()&&!huntNear()){skateMenu();return}}}
+  return _b5act()};
+const _b5up=update;update=function(dt){_b5up(dt);if(!S||!playing)return;if(!!S.gh!==(map[GH_Y][GH_X]===26))ghApply();
+  if(S.scene==='farm'&&S.gh&&held.has('up')&&!busy()&&S.y<(GH_Y+GH_H)*T+16&&S.x>20.35*T&&S.x<21.65*T)ghEnter()};
+const _b5nd=newDay;newDay=function(){if(S.gh)ghDay();SB=null;_b5nd()};
+const _b5mn=morningNews;morningNews=function(){_b5mn();if(b2Prev())return;if(memLive().length&&!S.memHint){S.memHint=1;say('A note from Shawn','"I hid some picture frames around the valley for you, Hunnybuns. Each one has one of my favorite photos of us inside. Happy hunting!"')}
+  if(winter()&&!S.winterHint){S.winterHint=1;say('Winter fun','The farm pond has frozen over! Try skating on it, or ask Shawn for a snowball fight.')}};
+const _b5wx=weatherFx;weatherFx=function(t,dt){if(S&&S.scene==='gh')return;_b5wx(t,dt)};
+const _b5hud=hud;hud=function(){if(S&&S.scene==='gh'){S.scene='farm';try{_b5hud()}finally{S.scene='gh'}}else _b5hud();if(S&&S.scene==='snow')snowHud()};
+
+/* ---- Batch 6: the Pawsley Derby (yearly horse race) and horse training ---- */
+// stats: speed (top speed), stamina (dash meter), agility (lane changes, recovers from stumbles)
+// riding trains them; each game year the cap rises by 2 (5, 7, 9, then 10) and every level costs more riding
+FEST['2-25']={n:'Pawsley Derby',d:'The yearly horse race! Ride to the stables in town (9 AM to 5 PM) to enter.'};
+Object.assign(ALB,{derby:'Racing in the Pawsley Derby',derbywin:'Pawsley Derby champion!'});
+const HST=[['sp','Speed','Faster top speed'],['sta','Stamina','More dashes per race'],['agi','Agility','Quicker lane changes and fewer stumbles']];
+const hCap=()=>Math.min(10,3+2*yearOf(S.day));
+const hNeed=l=>100*l*(l+1);
+function hInit(){const h=S.horse;if(!h)return null;if(!h.st)h.st={sp:1,sta:1,agi:1};if(!h.xp)h.xp={sp:0,sta:0,agi:0};return h}
+function hGain(k,n){const h=hInit();if(!h)return;const cap=hCap();if(h.st[k]>=cap){h.xp[k]=Math.min(h.xp[k]+n,hNeed(h.st[k]));return}h.xp[k]+=n;
+  while(h.st[k]<cap&&h.xp[k]>=hNeed(h.st[k])){h.xp[k]-=hNeed(h.st[k]);h.st[k]++;const nm=HST.find(s=>s[0]===k)[1];setTimeout(()=>{floatText(S.x,S.y-120,h.n+'\'s '+nm.toLowerCase()+' is now '+h.st[k]+'!','#fff4a8');tone(784,.12,'triangle',.05);tone(1175,.2,'triangle',.05,1,.12)},200)}}
+const HTRK={x:0,y:0,sc:'',acc:0};
+function hTrack(dt){if(!S.horse||!S.riding||!P.moving){HTRK.sc='';return}if(HTRK.sc===S.scene){const d=Math.hypot(S.x-HTRK.x,S.y-HTRK.y)/T;if(d<2){HTRK.acc+=d;if(HTRK.acc>=1){const n=HTRK.acc;HTRK.acc=0;hGain('sp',n);if(runHeld||runToggle)hGain('sta',n*1.2);hGain('agi',n*(S.scene==='farm'?.35:.9))}}}HTRK.x=S.x;HTRK.y=S.y;HTRK.sc=S.scene}
+const derbyDay=()=>(festToday()||{}).n==='Pawsley Derby';
+function derbyNext(){let d=S.day;for(let i=0;i<366;i++,d++)if(monthOf(d)===2&&dateOf(d)===25)return d;return S.day}
+function hBars(){const h=hInit(),cap=hCap();return HST.map(([k,n,d])=>{const lv=h.st[k],need=hNeed(lv),pc=lv>=cap?100:Math.round(100*h.xp[k]/need);
+  return `<div class="item" style="grid-template-columns:minmax(0,1fr)"><div><b>${n} ${lv} / ${cap}</b><small>${d}. ${lv>=cap?'Maxed out for this year! The cap goes up next year.':'Training '+pc+'% toward level '+(lv+1)+'.'}</small><div style="height:10px;border-radius:6px;background:#e8dcc8;margin-top:4px;overflow:hidden"><div style="height:100%;width:${pc}%;background:${lv>=cap?'#ffd27a':'#f39cb5'}"></div></div></div></div>`}).join('')}
+function hTips(){return '<p class="dhelp">Riding her anywhere trains speed. Running while riding (Shift, R or the Run button) trains stamina. Riding the twisty paths in the woods, town and Pinewood trains agility the most. Carrots help her stamina too.</p>'}
+function openHorseStats(){const h=hInit(),nd=derbyNext();openPanel(h.n+'\'s training',`<p class="dhelp">The <b>Pawsley Derby</b> is on ${dateStr(nd)}${nd===S.day?' (today!)':''}. ${S.derbyWins?h.n+' has won it '+S.derbyWins+' time'+(S.derbyWins>1?'s':'')+'.':'Train her up and go for the blue ribbon!'}</p>`+hBars()+hTips())}
+const _b6hm=horseMenu;horseMenu=function(){const _s=say;say=function(w,txt,ch){if(ch&&ch.some(c=>c&&c[0]==='Bye')){ch=ch.map(c=>c&&c[0]==='Give a carrot'?[c[0],()=>{c[1]();hGain('sta',30)}]:c);const i=ch.findIndex(c=>c[0]==='Bye');ch=ch.slice(0,i).concat([['How is she doing?',()=>openHorseStats()]],ch.slice(i))}return _s(w,txt,ch)};try{_b6hm()}finally{say=_s}};
+const _b6stable=openStable;openStable=function(){if(!S.horse||!CH.horse){_b6stable();return}const h=hInit(),open=S.time>=540&&S.time<1020,dd=derbyDay(),done=S.derbyY===yearOf(S.day),prac=S.pracD===S.day;
+  openPanel('Pawsley Stables',`<p class="dhelp">${dd?'<b>It\'s Derby Day!</b> Flags are flying and the whole village is here to watch. ':''}The stable hand pats ${escH(h.n)}'s neck. "She's looking ${h.st.sp+h.st.sta+h.st.agi>=hCap()*3-1?'fantastic':h.st.sp+h.st.sta+h.st.agi>=6?'strong':'eager'}!"</p>`+
+    `<div class="b2row">${dd?`<button data-derby ${done||!open?'disabled':''}>${done?'Derby run for this year':open?'Enter the Pawsley Derby':'Derby runs 9 AM to 5 PM'}</button>`:''}<button class="alt" data-prac ${prac?'disabled':''}>${prac?'Practiced today':'Practice race'}</button></div>`+hBars()+hTips()+`<p class="dhelp">Next Derby: ${dateStr(derbyNext())}.</p>`)};
+$('pBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.hasAttribute('data-derby')){closeShop();raceStart('derby')}else if(b.hasAttribute('data-prac')){closeShop();raceStart('prac')}});
+
+/* ---- the race itself: side view, four lanes, horses gallop to the right ---- */
+let RACE=null;const RACEOFF=[0,-1.8];
+const RIV=[{ch:'wren',n:'Wren',h:'Clover',c:'#6fb85a',hue:60},{ch:'walt',n:'Walt',h:'Thunder',c:'#5a7ad6',hue:180},{ch:'otis',n:'Otis',h:'Biscuit',c:'#e8a23a',hue:300}];
+function raceStart(kind){const h=hInit();if(!h)return;if(S.riding)dismount(false);const yr=yearOf(S.day),cap=hCap(),base=cap+(kind==='derby'?RACEOFF[0]+.15*(yr-1):RACEOFF[1]),L=9000;
+  const obs=[];for(let x=900;x<L-400;x+=380+Math.random()*280){const r=Math.random();obs.push({x,lane:Math.floor(Math.random()*4),k:r<.55?'hay':r<.8?'mud':'carrot',took:{}})}
+  const lanes=[0,1,2,3];RACE={kind,L,t:-3.2,yr,end:0,fin:[],cnt:3,
+    me:{x:0,lane:1,ly:1,v:0,st:0,dash:0,stum:0,mud:0,fin:0},
+    riv:RIV.map((r,i)=>({...r,x:0,lane:[0,2,3][i],ly:[0,2,3][i],v:0,lvl:Math.max(1,base+i*.4+(Math.random()-.5)*.4),dash:0,dashN:3+Math.random()*4,stum:0,mud:0,ph:Math.random()*6,fin:0,seen:{}})),obs,
+    from:{sc:S.scene,x:S.x,y:S.y,shop:S.shop},prevU:false,prevD:false};
+  RACE.me.st=raceMaxSt();held.clear();SFX.blip();if(kind==='derby')albAdd('derby',9000)}
+const raceMaxSt=()=>60+8*S.horse.st.sta;
+const raceVmax=l=>260+14*l;
+function raceDash(){const m=RACE&&RACE.me;if(!m||RACE.t<0||m.fin||m.dash>0||m.st<22)return;m.dash=1;m.st-=22;tone(523,.08,'square',.05);tone(784,.12,'square',.05,1,.06)}
+function raceTick(dt){const R=RACE,h=S.horse,m=R.me;R.t+=dt;
+  if(R.t<0){const c=Math.ceil(-R.t);if(c!==R.cnt){R.cnt=c;tone(440,.15,'square',.05)}return}if(R.cnt!==0){R.cnt=0;tone(880,.35,'square',.06)}
+  const up=held.has('up'),dn=held.has('down');if(!m.fin){if(up&&!R.prevU)m.lane=Math.max(0,m.lane-1);if(dn&&!R.prevD)m.lane=Math.min(3,m.lane+1)}R.prevU=up;R.prevD=dn;
+  const agi=h.st.agi,lt=.42-.025*agi;
+  const step=(r,lvl,isMe)=>{if(r.ly!==r.lane){const d=r.lane-r.ly,s=dt/lt;r.ly=Math.abs(d)<=s?r.lane:r.ly+Math.sign(d)*s}
+    if(r.dash>0)r.dash-=dt;if(r.stum>0)r.stum-=dt;if(r.mud>0)r.mud-=dt;
+    const tgt=(r.fin?.5:1)*raceVmax(lvl)*(r.dash>0?(isMe?1.45:1.4):1)*(r.stum>0?.45:1)*(r.mud>0?.72:1)*(isMe?1:1+.05*Math.sin(R.t*.8+r.ph));
+    r.v+=Math.sign(tgt-r.v)*Math.min(Math.abs(tgt-r.v),(tgt>r.v?260:520)*dt);r.x+=r.v*dt;
+    const ln=Math.round(r.ly);for(const o of R.obs){const key=isMe?'me':r.n;if(o.took[key]||o.lane!==ln||Math.abs(r.ly-ln)>.3)continue;const dx=o.x-r.x;if(dx<-24||dx>28)continue;o.took[key]=1;
+      if(o.k==='hay'){r.stum=isMe?1.1-.06*agi:1;if(isMe){tone(160,.15,'triangle',.07,.6);R.msg=['Whoa!','Oof, a hay bale!','Easy, girl!'][Math.floor(Math.random()*3)];R.msgT=1}}
+      else if(o.k==='mud'){r.mud=.7;if(isMe){R.msg='Splish! Mud slows her down';R.msgT=1}}
+      else if(isMe){m.st=Math.min(raceMaxSt(),m.st+25);R.msg='Crunch! A carrot boost';R.msgT=1;tone(988,.1,'triangle',.05)}}
+    if(!r.fin&&r.x>=R.L){r.fin=R.t;R.fin.push(isMe?'me':r.n);if(isMe){R.place=R.fin.length;R.end=2.2;(R.place===1?SFX.harvest:SFX.coin)()}}};
+  if(!m.fin)m.st=Math.min(raceMaxSt(),m.st+(1.5+.35*h.st.sta)*dt);
+  step(m,h.st.sp,true);
+  R.riv.forEach(r=>{r.dashN-=dt;if(r.dashN<=0&&!r.fin){r.dash=1;r.dashN=5.5+Math.random()*3.5}
+    const ln=Math.round(r.ly);if(r.lane===ln){const o=R.obs.find(o=>o.lane===ln&&o.k!=='carrot'&&o.x-r.x>30&&o.x-r.x<150&&!r.seen[o.x]);if(o){r.seen[o.x]=1;if(Math.random()<.5+r.lvl*.04){const opts=[ln-1,ln+1].filter(l=>l>=0&&l<=3&&!R.obs.some(q=>q.lane===l&&Math.abs(q.x-o.x)<120&&q.k!=='carrot'));if(opts.length)r.lane=opts[Math.floor(Math.random()*opts.length)]}}}
+    step(r,r.lvl,false)});
+  if(R.msgT>0)R.msgT-=dt;
+  if(m.fin){R.end-=dt;if(R.end<=0){R.riv.filter(r=>!r.fin).sort((a,b)=>b.x-a.x).forEach(r=>R.fin.push(r.n));raceEnd()}}}
+function raceEnd(){const R=RACE,h=S.horse,pl=R.place,yr=R.yr,back=R.from;RACE=null;S.scene=back.sc;S.x=back.x;S.y=back.y;if(back.sc==='shop')S.shop=back.shop;if(back.sc==='town'&&typeof townSnap==='function')townSnap();held.clear();S.time=Math.min(1380,S.time+60);
+  const ord=['1st','2nd','3rd','4th'][pl-1],res='Results: '+R.fin.map((n,i)=>(i+1)+'. '+(n==='me'?'Jessi-Cat and '+h.n:n)).join(', ')+'.';
+  if(R.kind==='prac'){const first=S.pracD!==S.day;S.pracD=S.day;if(first){const g=pl===1?70:45;HST.forEach(([k])=>hGain(k,g))}
+    say('Practice race',(pl===1?'Jessi-Cat and '+h.n+' win the practice race!':'They finish '+ord+'. Good practice!')+' '+res+(first?' '+h.n+' learned a lot from it.':''));save();return}
+  S.derbyY=yr;S.derbyRuns=(S.derbyRuns||0)+1;h.love=Math.min(100,(h.love||0)+10);const prize=pl===1?500+250*(yr-1):pl===2?250:pl===3?100:50;S.coins+=prize;HST.forEach(([k])=>hGain(k,40));
+  if(pl===1){S.derbyWins=(S.derbyWins||0)+1;S.home.store.ribbon=(S.home.store.ribbon||0)+1;albAdd('derbywin',800);
+    say('Pawsley Derby','Jessi-Cat and '+h.n+' win the Pawsley Derby! The crowd goes wild. Prize: '+prize+' coins and a blue ribbon for the house (it\'s in her decorating storage).');
+    say('Shawn','"That\'s my girl! I was screaming so loud the whole village heard me. Champion of Pawsley, and the most gorgeous rider on the track."')}
+  else{say('Pawsley Derby','Jessi-Cat and '+h.n+' finish '+ord+'! '+res+' Prize: '+prize+' coins.');say('Shawn',pl===2?'"Second place! You were SO close, Hunnybuns. Next year that ribbon is ours."':'"You looked amazing out there, gorgeous. A little more training and '+h.n+' will fly. I\'m so proud of you."')}
+  save()}
+function raceDraw(t){const Q=RACE,W=VW*T,H=VH*T,h=S.horse,m=Q.me,se=curSeason(),z=Math.min(1.1,Math.max(.75,H/560));
+  const top=H*.34,lh=Math.min(78,(H*.56)/4),cam=m.x-W*.32,ly=l=>top+26+l*lh+lh*.62;
+  const g=ctx.createLinearGradient(0,0,0,top);g.addColorStop(0,['#9fd8f5','#7cc4f0','#f6c79a','#cfe0ea'][se]);g.addColorStop(1,'#eaf6fb');ctx.fillStyle=g;ctx.fillRect(0,0,W,top+10);
+  ctx.fillStyle=['#9cd08a','#7cbf6a','#c9a35a','#e9f1f5'][se];ctx.beginPath();ctx.moveTo(0,top);for(let x=0;x<=W+40;x+=40){const wx=x+((cam*.15)%40);ctx.lineTo(x,top-16-Math.sin((x+cam*.15)*.012)*14)}ctx.lineTo(W,top+12);ctx.lineTo(0,top+12);ctx.fill();
+  for(let i=0;i<8;i++){const x=((i*190-cam*.4)%(W+200)+W+200)%(W+200)-100;art(se===3?'tree_wi':'tree_'+SK[se],x,top+6,.45)}
+  // crowd stand and bunting along the far rail
+  const rail=(y,front)=>{for(let x=-((cam)%80);x<W+80;x+=80){R(x,y-26,6,30,'#fbfaf3')}R(0,y-24,W,5,'#ffffff');R(0,y-12,W,4,'#ffffff')};
+  ctx.fillStyle=['#86c46c','#6fb85a','#b59255','#f2f6f9'][se];ctx.fillRect(0,top+8,W,H-top);
+  const ty=top+20;ctx.fillStyle=se===3?'#c9b8a4':'#c9a072';ctx.fillRect(0,ty,W,lh*4+16);ctx.fillStyle='rgba(255,255,255,.35)';for(let l=1;l<4;l++)for(let x=-(cam%60);x<W;x+=60)ctx.fillRect(x,ty+8+l*lh,30,3);
+  rail(ty+2);for(let x=-(cam*1%120);x<W+120;x+=120){['#ff6f9c','#ffd44a','#7cc8ff','#8ad46a'].forEach((c,i)=>{ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x+i*30,ty-24);ctx.lineTo(x+i*30+24,ty-24);ctx.lineTo(x+i*30+12,ty-10);ctx.fill()})}
+  // start and finish lines, distance posts
+  const sx=200-cam,fx=Q.L+200-cam;if(sx>-20&&sx<W+20)R(sx,ty,6,lh*4+16,'#ffffff');if(fx>-40&&fx<W+40){for(let r=0;r<Math.ceil((lh*4+16)/10);r++){R(fx,ty+r*10,10,10,r%2?'#222':'#fff');R(fx+10,ty+r*10,10,10,r%2?'#fff':'#222')}R(fx+4,ty-70,4,70,'#7a4e2a');ctx.fillStyle='#e0405a';ctx.fillRect(fx-40,ty-76,90,22);ctx.fillStyle='#fff';ctx.font='18px "Jersey 10",sans-serif';ctx.textAlign='center';ctx.fillText('FINISH',fx+5,ty-60);ctx.textAlign='left'}
+  for(let d=1000;d<Q.L;d+=1000){const x=d+200-cam;if(x>-20&&x<W+20){R(x,ty-30,4,30,'#7a4e2a');ctx.fillStyle='#fff4dc';ctx.fillRect(x-16,ty-44,36,18);ctx.fillStyle='#5e3a1a';ctx.font='14px "Jersey 10",sans-serif';ctx.textAlign='center';ctx.fillText(Math.round((Q.L-d)/100)+'m',x+2,ty-31);ctx.textAlign='left'}}
+  // obstacles and carrots
+  Q.obs.forEach(o=>{const x=o.x+200-cam,y=ly(o.lane);if(x<-60||x>W+60)return;if(o.k==='hay'){E(x,y+2,26,6,'#00000025');R(x-22,y-30,44,30,'#e8c060');R(x-22,y-30,44,4,'#f6d98a');ctx.fillStyle='#c9a040';for(let i=0;i<3;i++)ctx.fillRect(x-22,y-24+i*9,44,2);R(x-8,y-30,3,30,'#a8703e');R(x+6,y-30,3,30,'#a8703e')}
+    else if(o.k==='mud')E(x,y-4,36,10,'#7a5a3a'),E(x-6,y-6,24,6,'#8f6c47');else if(!o.took.me)spr('carrot_item',x,y-6+Math.sin(t*4+o.x)*3,.32)});
+  // racers, back lanes first
+  const all=[{me:1,r:m,lane:m.ly}].concat(Q.riv.map(r=>({r,lane:r.ly}))).sort((a,b)=>a.lane-b.lane);
+  all.forEach(e=>{const r=e.r,x=r.x+200-cam,y=ly(e.lane),gal=Math.floor(t*(r.v>20?12:0))%4;if(x<-120||x>W+120)return;
+    if(r.dash>0){ctx.save();ctx.globalAlpha=.5;for(let i=1;i<4;i++)R(x-50-i*18,y-50+i*8,14,3,'#ffffff');ctx.restore()}
+    if(e.me){const ox=S.x,oy=S.y,od=S.dir,om=P.moving,ow=P.wf;S.x=x;S.y=y;S.dir=2;P.moving=r.v>20;P.wf=gal;drawRider();S.x=ox;S.y=oy;S.dir=od;P.moving=om;P.wf=ow;heart(x,y-128,4,'#ff5a8a')}
+    else{E(x,y-1,28,8,'#00000035');ctx.save();if(r.hue&&'filter' in ctx)ctx.filter='hue-rotate('+r.hue+'deg) saturate(.8)';chr('horse',2,gal,x,y+2);ctx.restore();R(x-16+12,y-50,26,10,r.c);
+      const c=CH[r.ch],sad=y-HSAD[2]-(r.v>20?Math.abs(Math.sin(gal*1.57))*2:0);if(c){ctx.save();ctx.beginPath();ctx.rect(x+HSX[2]-60,sad-220,120,220+2);ctx.clip();chr(r.ch,2,0,x+HSX[2],sad+c.ay*.5*(1-HHIP));ctx.restore()}
+      ctx.font='15px "Jersey 10",sans-serif';ctx.textAlign='right';ctx.fillStyle='#00000055';ctx.fillText(r.n,x-43,y-27);ctx.fillStyle='#fff';ctx.fillText(r.n,x-44,y-28);ctx.textAlign='left'}
+    if(r.stum>0&&Math.floor(t*10)%2){ctx.fillStyle='#fff8c8';ctx.font='20px "Jersey 10",sans-serif';ctx.fillText('✦',x+20,y-110)}});
+  // HUD: place, progress, stamina
+  const pos=1+Q.riv.filter(r=>r.x>m.x).length,pl=m.fin?Q.place:pos;panel(10,10,120,46);ctx.font='30px "Jersey 10",sans-serif';ctx.fillStyle='#c0466f';ctx.textBaseline='middle';ctx.fillText(['1st','2nd','3rd','4th'][pl-1],24,34);ctx.font='16px "Jersey 10",sans-serif';ctx.fillStyle='#7a5a3a';ctx.fillText(Q.kind==='derby'?'Derby':'Practice',76,34);
+  const bw=Math.min(W-170,420),bx=W-bw-14;panel(bx-6,10,bw+12,46);R(bx+4,30,bw-8,6,'#e8dcc8');Q.riv.forEach(r=>E(bx+4+(bw-8)*Math.min(1,r.x/Q.L),33,6,6,r.c));heart(bx+4+(bw-8)*Math.min(1,m.x/Q.L),31,5,'#ff5a8a');ctx.font='14px "Jersey 10",sans-serif';ctx.fillStyle='#7a5a3a';ctx.fillText('Start',bx+4,48);ctx.textAlign='right';ctx.fillText('Finish',bx+bw-4,48);ctx.textAlign='left';
+  const sw=Math.min(240,W-110),sxx=W/2-sw/2+26,syy=H-40;panel(sxx-62,syy-11,sw+72,36);R(sxx,syy,sw,14,'#e8dcc8');R(sxx,syy,sw*m.st/raceMaxSt(),14,m.st>=22?'#ff8fb8':'#d9b8c2');for(let i=1;i*22<raceMaxSt();i++)R(sxx+sw*i*22/raceMaxSt(),syy,2,14,'#fff4dc');ctx.font='18px "Jersey 10",sans-serif';ctx.fillStyle='#5e3a1a';ctx.textBaseline='middle';ctx.fillText('Dash',sxx-52,syy+7);
+  ctx.textBaseline='alphabetic';
+  if(Q.t<0||Q.t<.8){const c=Q.t<0?String(Math.ceil(-Q.t)):'Go!';ctx.font='72px "Jersey 10",sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='#5e3a1a';ctx.lineWidth=6;ctx.strokeText(c,W/2,H*.3);ctx.fillText(c,W/2,H*.3);ctx.textAlign='left'}
+  if(Q.t<0)caption(Q.kind==='derby'?'The Pawsley Derby! Up and down change lanes. Do it to dash!':'Practice race! Up and down change lanes. Do it to dash!',W,H);
+  else if(m.fin)caption(Q.place===1?'First place! What a ride!':'Finished '+['1st','2nd','3rd','4th'][Q.place-1]+'!',W,H);
+  else if(Q.msgT>0)caption(Q.msg,W,H)}
+Object.assign(FURN,{ribbon:{n:'Derby ribbon',w:1,h:1,p:0,say:'A big blue ribbon from the Pawsley Derby. First place!',d(x,y,t){shd(x+24,y+42,12);R(x+20,y-6,8,40,'#e8dcc8');[[0,'#3a6ad6'],[1,'#5a8af0']].forEach(([i,c])=>{ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x+18-i*2,y+2);ctx.lineTo(x+12-i*6,y+30);ctx.lineTo(x+20,y+24);ctx.fill();ctx.beginPath();ctx.moveTo(x+30+i*2,y+2);ctx.lineTo(x+36+i*6,y+30);ctx.lineTo(x+28,y+24);ctx.fill()});for(let i=0;i<12;i++){const a=i/12*6.283;E(x+24+Math.cos(a)*13,y-2+Math.sin(a)*13,6,6,i%2?'#3a6ad6':'#5a8af0')}E(x+24,y-2,10,10,'#ffd44a');E(x+24,y-2,6,6,'#fff4a8')}}});FKEYS.push('ribbon');
+BADGES.push(['derby','star','Derby champion','Win the Pawsley Derby',()=>(S.derbyWins||0)>=1]);
+
+/* ---- hooks ---- */
+const _b6busy=busy;busy=function(){return !!RACE||_b6busy()};
+const _b6act=act;act=function(){if(RACE){if(dlgOn){dlgConfirm();return}raceDash();return}return _b6act()};
+const _b6up=update;update=function(dt){if(S&&playing&&RACE){if(!dlgOn)raceTick(dt);return}_b6up(dt);if(!S||!playing)return;hTrack(dt)};
+const _b6draw=draw;draw=function(t){if(S&&RACE&&cv.width){const sc=cv.width/(VW*T);ctx.setTransform(sc,0,0,sc,0,0);ctx.imageSmoothingEnabled=true;raceDraw(t);drawFade();return}_b6draw(t)};
+const _b6mn=morningNews;morningNews=function(){_b6mn();if(b2Prev()||!S.horse)return;const d=derbyNext()-S.day;
+  if(d===7)say('Shawn','"The Pawsley Derby is one week from today, Hunnybuns. Take '+S.horse.n+' out riding so she\'s ready. I\'ll be cheering the loudest."')};
+
+/* ---- Batch 7: holidays (on the farm calendar, and on the real date too) ---- */
+// gm/gd = farm calendar (month index, 0 = March), rm/rd = real calendar. Thanksgiving is the 4th Thursday of November.
+const HOLS=[
+ {id:'newyear',n:'New Year\'s Day',gm:10,gd:1,rm:1,rd:1,d:'A fresh start! Shawn has a little something for the new year.'},
+ {id:'valentine',n:'Valentine\'s Day',gm:11,gd:14,rm:2,rd:14,d:'Hearts everywhere, and something sweet from Shawn.'},
+ {id:'stpat',n:'St. Patrick\'s Day',gm:0,gd:17,rm:3,rd:17,d:'Everything is green and lucky today.'},
+ {id:'july4',n:'Fourth of July',gm:4,gd:4,rm:7,rd:4,d:'A cookout, and fireworks over the farm after 8 PM.'},
+ {id:'halloween',n:'Halloween',gm:7,gd:31,rm:10,rd:31,d:'Trick or treat! Neighbors hand out treats when you chat.'},
+ {id:'thanks',n:'Thanksgiving',gm:8,gd:0,rm:11,rd:0,d:'A cozy feast at home with Shawn.'},
+ {id:'xmas',n:'Christmas',gm:9,gd:25,rm:12,rd:25,d:'Presents under the tree from Shawn!'},
+ {id:'nye',n:'New Year\'s Eve',gm:9,gd:31,rm:12,rd:31,d:'Fireworks over the farm after 8 PM to ring in the new year.'}];
+function thanksGame(yr){const s=(yr-1)*YLEN+MS[8]+1;let n=0;for(let d=s;d<s+30;d++)if(wdOf(d)===3&&++n===4)return dateOf(d);return 26}
+function thanksReal(y){let n=0;for(let d=1;d<=30;d++)if(new Date(y,10,d).getDay()===4&&++n===4)return d;return 26}
+function holFest(){for(const k in FEST)if(FEST[k].hol)delete FEST[k];const yr=yearOf(S.day);HOLS.forEach(h=>{const gd=h.id==='thanks'?thanksGame(yr):h.gd;FEST[h.gm+'-'+gd]={n:h.n,d:h.d,hol:h.id}})}
+const holGame=()=>{const f=festToday();return f&&f.hol||null};
+function holReal(){const d=RDNOW?new Date(RDNOW):new Date(),m=d.getMonth()+1,dd=d.getDate();const h=HOLS.find(h=>h.rm===m&&(h.id==='thanks'?thanksReal(d.getFullYear()):h.rd)===dd);return h?h.id:null}
+const holOn=id=>S&&(holGame()===id||holReal()===id);
+function holSeason(id){if(!S)return false;const m=monthOf(S.day),d=dateOf(S.day),r=RDNOW?new Date(RDNOW):new Date(),rm=r.getMonth()+1,rd=r.getDate();
+  if(id==='xmas')return m===9||rm===12;if(id==='halloween')return m===7&&d>=24||rm===10&&rd>=24;if(id==='valentine')return m===11&&d>=10&&d<=14||rm===2&&rd>=10&&rd<=14;return holOn(id)}
+const HOLSAY={
+ newyear(){S.coins+=500;SFX.coin();say('Happy New Year!','Shawn left 500 coins on the table with a note: "New year, same favorite person. Here\'s to another whole year of us, Hunnybuns. I love you." (+500 coins)')},
+ valentine(){S.pouch.bq_rose=(S.pouch.bq_rose||0)+1;S.pouch.cupcake=(S.pouch.cupcake||0)+2;SFX.harvest();say('Happy Valentine\'s Day!','There\'s a bouquet of red roses and two heart-shaped cupcakes waiting by the bed.');say('Shawn','"Be my Valentine? Every year, forever? You\'re my favorite person in every world, Hunnybuns."')},
+ stpat(){S.luck={d:S.day,l:2,t:'"Happy St. Patrick\'s Day! The luck is with you today, gorgeous."'};say('Happy St. Patrick\'s Day!','Shawn tucked a four-leaf clover into her hat. Today is a lucky day: golden crops and gems turn up more often!')},
+ july4(){S.pouch.grill=(S.pouch.grill||0)+1;say('Happy Fourth of July!','Shawn fired up the grill and saved her a plate. Stay up after 8 PM for fireworks over the farm!')},
+ halloween(){S.pouch.cupcake=(S.pouch.cupcake||0)+1;say('Happy Halloween!','Jack-o\'-lanterns are glowing by the house. Neighbors are handing out treats today, so go say hi! Shawn left a spooky cupcake to start her off.')},
+ thanks(){rest(100);S.pouch.pie=(S.pouch.pie||0)+2;SFX.harvest();say('Happy Thanksgiving!','Shawn cooked a whole feast: roast veggies from her own field, sweet potato mash, and two berry pies to keep. Jessi-Cat is stuffed and full of energy.');say('Shawn','"I\'m thankful for a lot of things this year. You\'re all of them, Hunnybuns."')},
+ xmas(){S.coins+=300;S.pouch.cocoa=(S.pouch.cocoa||0)+2;let g='';if(!S.home.store.xtree&&!S.home.items.some(i=>i.k==='xtree')){S.home.store.xtree=1;g=' and a little Christmas tree for the house (it\'s in her decorating storage)'}SFX.harvest();
+   say('Merry Christmas!','Presents! Shawn left 300 coins, two hot cocoas'+g+'.');say('Shawn','"Merry Christmas, Hunnybuns. You\'re the best gift I ever got, and I didn\'t even have to unwrap you. Okay, maybe a little."')},
+ nye(){say('New Year\'s Eve','Fireworks over the farm tonight after 8 PM! Shawn says he\'s saving her a midnight kiss.')}};
+function holCheck(){if(busy()||!['farm','home','woods','town','beach','forest'].includes(S.scene))return;if(!S.holG)S.holG={};if(!S.holR)S.holR={};
+  const g=holGame(),yr=yearOf(S.day);if(g&&S.holG[g]!==yr){S.holG[g]=yr;HOLSAY[g]();save();return}
+  const r=holReal(),ry=(RDNOW?new Date(RDNOW):new Date()).getFullYear();if(r&&S.holR[r]!==ry&&g!==r){S.holR[r]=ry;HOLSAY[r]();save()}}
+// decorations
+function xtree(x,y,sc,t){E(x,y-2,34*sc,8*sc,'#00000030');art('pine',x,y,sc);const h=208*sc,C=['#ff5a5a','#ffd44a','#5ab0ff','#ff8fd8','#ffffff'];
+  for(let i=0;i<14;i++){const f=.18+(i%7)*.11,row=Math.floor(i/7),yy=y-h*(1-f)+row*6*sc,ww=(f*70+6)*sc,xx=x+((i*37)%17/8-1)*ww*.8,on=Math.sin(t*2.5+i*1.3)>-.4;E(xx,yy,4*sc*1.6,4*sc*1.6,on?C[i%5]:'#8a6a6a')}
+  ctx.fillStyle='#ffd44a';ctx.beginPath();const sx=x,sy=y-h-6*sc,r1=13*sc,r2=5.5*sc;for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?r2:r1;ctx.lineTo(sx+Math.cos(a)*r,sy+Math.sin(a)*r)}ctx.fill()}
+Object.assign(FURN,{xtree:{n:'Christmas tree',w:1,h:1,p:0,say:'Twinkly lights and a golden star. Shawn put it up for her.',d(x,y,t){xtree(x+24,y+44,.36,t)}}});FKEYS.push('xtree');
+function jackO(x,y,t){E(x,y-1,16,5,'#00000030');E(x,y-14,17,14,'#e8741c');E(x-7,y-14,7,13,'#f08a2c');E(x+7,y-14,7,13,'#d96812');R(x-2,y-31,4,7,'#5a7a2a');
+  const n=isNight(),c=n?'#ffe07a':'#3b2414';ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x-9,y-19);ctx.lineTo(x-4,y-19);ctx.lineTo(x-6.5,y-23);ctx.fill();ctx.beginPath();ctx.moveTo(x+4,y-19);ctx.lineTo(x+9,y-19);ctx.lineTo(x+6.5,y-23);ctx.fill();ctx.beginPath();ctx.moveTo(x-8,y-12);ctx.lineTo(x+8,y-12);ctx.lineTo(x+4,y-7);ctx.lineTo(x-4,y-7);ctx.fill();
+  if(n){ctx.save();ctx.globalCompositeOperation='lighter';const r=ctx.createRadialGradient(x,y-14,2,x,y-14,46);r.addColorStop(0,'rgba(255,170,60,'+(.35+.08*Math.sin(t*7+x))+')');r.addColorStop(1,'rgba(255,170,60,0)');ctx.fillStyle=r;ctx.fillRect(x-46,y-60,92,92);ctx.restore()}}
+function lights(x0,x1,y,t){ctx.strokeStyle='#2f4a2a';ctx.lineWidth=1.5;ctx.beginPath();for(let x=x0;x<=x1;x+=6)ctx.lineTo(x,y+Math.sin((x-x0)/48*Math.PI)*-6);ctx.stroke();
+  const C=['#ff5a5a','#ffd44a','#5ad46a','#5ab0ff','#ff8fd8'];for(let x=x0+12,i=0;x<x1;x+=24,i++){const yy=y-Math.sin((x-x0)/48*Math.PI)*6+4,on=Math.sin(t*3+i*1.7)>-.3;E(x,yy,3.5,4.5,on?C[i%5]:'#6a6a6a');if(on&&isNight()){ctx.save();ctx.globalAlpha=.35;E(x,yy,9,9,C[i%5]);ctx.restore()}}}
+function holFarmEnts(ents,t){if(holSeason('halloween')){ents.push([5.2*T,()=>jackO(2.7*T,5.4*T,t)]);ents.push([5.2*T,()=>jackO(6.3*T,5.4*T,t)]);ents.push([5.6*T,()=>jackO(9.4*T,5.5*T,t)])}
+  if(holSeason('xmas')){ents.push([4.95*T,()=>xtree(9.55*T,4.95*T,.62,t)]);ents.push([7*T+41,()=>lights(5*T+24,20*T+24,7*T+14,t)])}
+  if(holSeason('valentine'))ents.push([5*T,()=>{for(let i=0;i<5;i++){const q=(t*.3+i/5)%1;ctx.save();ctx.globalAlpha=.85*(1-q);heart(4.5*T+Math.sin(t+i*2)*40,5*T-60-q*90,5+(i%2)*2,i%2?'#ff8fb8':'#ff5a8a');ctx.restore()}}]);
+  if(holOn('stpat'))ents.push([5*T,()=>{for(let i=0;i<6;i++){const q=(t*.25+i/6)%1;ctx.save();ctx.globalAlpha=.8*(1-q);ctx.fillStyle='#4fbf5a';const x=4.5*T+Math.sin(t*.8+i*2.1)*90,y=5*T-30-q*110;for(let k=0;k<4;k++)E(x+Math.cos(k*1.57)*4,y+Math.sin(k*1.57)*4,4,4,'#4fbf5a');ctx.restore()}}])}
+// fireworks on New Year's Eve and the Fourth of July
+const FWK={list:[],flash:[],next:0};
+function fireworks(t,dt){if(!S||!(holOn('nye')||holOn('july4'))||S.time<1200||!['farm','town','beach','woods','forest'].includes(S.scene))return;const W=VW*T,H=VH*T;FWK.next-=dt;
+  if(FWK.next<=0){FWK.next=.5+Math.random()*.9;const C=['#ff5a8a','#ffd44a','#7cc8ff','#8ad46a','#ff9a4a','#c07aff'],c=C[Math.floor(Math.random()*C.length)],x=W*(.15+Math.random()*.7),y=H*(.1+Math.random()*.3),n=40;FWK.flash.push({x,y,l:.25,c});
+    for(let i=0;i<n;i++){const a=i/n*6.283,s=110+Math.random()*70;FWK.list.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1.6,c})}tone(120+Math.random()*60,.25,'triangle',.05,.5);noise(.3,.05,500)}
+  ctx.save();ctx.globalCompositeOperation='lighter';for(let i=FWK.list.length;i--;){const p=FWK.list[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;p.vx*=.985;p.l-=dt;if(p.l<=0){FWK.list.splice(i,1);continue}ctx.globalAlpha=Math.min(1,p.l);ctx.fillStyle=p.c;ctx.fillRect(p.x-3,p.y-3,6,6);ctx.globalAlpha=Math.min(1,p.l)*.45;ctx.fillRect(p.x-p.vx*.06-2,p.y-p.vy*.06-2,4,4);ctx.fillRect(p.x-p.vx*.12-1.5,p.y-p.vy*.12-1.5,3,3)}for(let i=FWK.flash.length;i--;){const f=FWK.flash[i];f.l-=dt;if(f.l<=0){FWK.flash.splice(i,1);continue}const r=ctx.createRadialGradient(f.x,f.y,2,f.x,f.y,120);r.addColorStop(0,'rgba(255,255,240,'+f.l*2+')');r.addColorStop(1,'rgba(255,255,240,0)');ctx.globalAlpha=1;ctx.fillStyle=r;ctx.fillRect(f.x-120,f.y-120,240,240)}ctx.restore()}
+function farmCam(){const px=S.x,py=S.y;return[Math.max(0,Math.min(MW*T-VW*T,px-VW*T/2)),Math.max(0,Math.min(MH*T-VH*T,py-40-VH*T/2))]}
+function holGlow(t){if(!S||S.scene!=='farm'||!isNight())return;const[cx,cy]=farmCam();ctx.save();ctx.globalCompositeOperation='lighter';
+  const glow=(x,y,r,c,a)=>{const g=ctx.createRadialGradient(x-cx,y-cy,1,x-cx,y-cy,r);g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=g;ctx.fillRect(x-cx-r,y-cy-r,r*2,r*2)};
+  if(holSeason('halloween'))[[2.7,5.4],[6.3,5.4],[9.4,5.5]].forEach(([x,y],i)=>{glow(x*T,y*T-14,52,'255,160,50',.42+.08*Math.sin(t*7+i));glow(x*T,y*T-16,10,'255,230,140',.8)});
+  if(holSeason('xmas')){const C=['255,90,90','255,212,74','90,212,106','90,176,255','255,143,216'];for(let x=5*T+36,i=0;x<20*T+24;x+=24,i++)if(Math.sin(t*3+i*1.7)>-.3)glow(x,7*T+18-Math.sin((x-5*T-24)/48*Math.PI)*6,12,C[i%5],.55);glow(9.55*T,4.95*T-70,70,'255,220,150',.22)}
+  ctx.restore()}
+/* hooks */
+const _b7fe=b4FarmEnts;b4FarmEnts=function(ents,t){_b7fe(ents,t);if(S)holFarmEnts(ents,t)};
+const _b7wx=weatherFx;weatherFx=function(t,dt){_b7wx(t,dt);holGlow(t);fireworks(t,dt)};
+let B7T=0;const _b7up=update;update=function(dt){_b7up(dt);if(!S||!playing||RACE)return;if((B7T+=dt)>1.5){B7T=0;if(!FEST['9-25']||FEST.__y!==yearOf(S.day)){holFest();FEST.__y=yearOf(S.day)}holCheck()}};
+Object.defineProperty(FEST,'__y',{value:0,writable:true,enumerable:false});
+const _b7talk=talkTo;talkTo=function(o){const r=_b7talk(o);try{if(!o.love&&holOn('halloween')){const f=S.friends[o.k];if(f&&f.met&&f.trick!==S.day){f.trick=S.day;const c=15+Math.floor(Math.random()*4)*5;S.coins+=c;SFX.coin();say(o.n,'"Happy Halloween, Jessi-Cat! Trick or treat? Treat, obviously. Here!" (+'+c+' coins)')}}}catch(e){}return r};
+
+/* ---- Batch 8: hot air balloon rides, rainy day puddles, and Jessi-Cat's market stall ---- */
+Object.assign(ALB,{balloon:'Up, up and away!',puddle:'Splashing in puddles',market:'Her own market stall'});
+
+/* ======== hot air balloon: the whole farm from the sky ======== */
+let BAL=null;
+function balloonAsk(o){if(S.balloonD===S.day){say('Shawn','"We already flew today, Hunnybuns. My stomach is still up there somewhere."');return}
+  const wx=S.weather||'sun';if(wx==='rain'||wx==='storm'||wx==='snow'){say('Shawn','"Too wet and windy for a balloon today, gorgeous. Let\'s go on a clear day."');return}
+  if(S.time>=1170){say('Shawn','"It\'s getting dark. Balloons and the dark don\'t mix. Tomorrow?"');return}
+  say('Shawn','"I booked us a hot air balloon ride over the farm! It\'s 300 coins for the two of us. Want to go up?"',[['Let\'s fly! (300 coins)',()=>{if(S.coins<300){say('Shawn','"We\'re a little short. I\'ll save up and take you soon, I promise."');return}S.coins-=300;SFX.coin();balloonGo()}],['Maybe later',null]])}
+function balloonGo(){if(S.riding)dismount(false);const sh=NPCS.shawn;BAL={t:0,dur:17,vw:VW,vh:VH,from:{sc:S.scene,x:S.x,y:S.y,dir:S.dir,shop:S.shop},shsc:sh.sc,shx:sh.x,shy:sh.y};
+  sh.sc='sky';S.scene='farm';held.clear();S.balloonD=S.day;tone(392,.4,'triangle',.05);tone(523,.4,'triangle',.05,1,.3);tone(659,.6,'triangle',.05,1,.6);albAdd('balloon',7000)}
+const balEase=q=>q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;
+function balTick(dt){const B=BAL;B.t+=dt;const p=B.t/B.dur,zmax=Math.max(1,Math.min(2.4,MW/B.vw*.98,MH/B.vh*.98)),zin=Math.min(1,B.t/2.5),zout=Math.min(1,(B.dur-B.t)/2.5),z=1+(zmax-1)*balEase(Math.min(zin,zout));
+  VW=B.vw*z;VH=B.vh*z;const q=balEase(Math.min(1,Math.max(0,(B.t-1.5)/(B.dur-3))));S.x=(5+q*14+Math.sin(q*6)*2)*T;S.y=(5+q*30)*T;
+  if(B.t>=B.dur){VW=B.vw;VH=B.vh;const f=B.from,sh=NPCS.shawn;sh.sc=B.shsc;sh.x=B.shx;sh.y=B.shy;sh.tx=sh.x;sh.ty=sh.y;S.scene=f.sc;S.x=f.x;S.y=f.y;S.dir=f.dir;if(f.sc==='shop')S.shop=f.shop;BAL=null;ground=null;
+    S.time=Math.min(1260,S.time+90);rest(20);S.firsts.balloon=1;const fr=b5say('shawn');fr.p+=20;save();
+    say('Shawn','"Our whole farm, all of it, and we built it together. Best view in the valley. Well, second best. You\'re the first."');say('','What a ride! Jessi-Cat floats back down with a big smile. (+20 energy)')}}
+function balDraw(t){const B=BAL,W=VW*T,H=VH*T,p=B.t;ctx.save();ctx.setTransform(cv.width/W,0,0,cv.width/W,0,0);
+  // drifting clouds (in screen space, scaled to the zoomed view)
+  for(let i=0;i<5;i++){const cx=((i*277+p*30*(1+i%2))%(W+400))-200,cy=H*(.12+i*.17);ctx.save();ctx.globalAlpha=.55;['#ffffff'].forEach(c=>{E(cx,cy,90,26,c);E(cx+50,cy-14,60,22,c);E(cx-50,cy-8,56,20,c)});ctx.restore()}
+  ctx.restore();ctx.save();const k=cv.width/(B.vw*T);ctx.setTransform(k,0,0,k,0,0);const w=B.vw*T,h=B.vh*T,bx=w*.66+Math.sin(p*.7)*14,by=h*.42+Math.sin(p*1.1)*8,s=Math.min(1.15,h/560);
+  // ropes, basket and the couple
+  ctx.strokeStyle='#6e4420';ctx.lineWidth=2;[[-44,-28],[44,28],[-18,-12],[18,12]].forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(bx+a*s,by-10*s);ctx.lineTo(bx+b*s,by+70*s);ctx.stroke()});
+    ctx.save();ctx.beginPath();ctx.rect(bx-80*s,by-60*s,160*s,148*s);ctx.clip();b5couple('hug0',bx,by+122*s,.55*s);ctx.restore();
+  R(bx-36*s,by+70*s,72*s,44*s,'#a8703e');R(bx-38*s,by+66*s,76*s,8*s,'#7a4e2a');ctx.fillStyle='#8a5a2e';for(let i=0;i<5;i++)R(bx-34*s+i*15*s,by+76*s,3*s,36*s,'#8a5a2e');
+  // envelope with stripes
+  ctx.save();ctx.translate(bx,by-96*s);ctx.beginPath();ctx.moveTo(-44*s,88*s);ctx.bezierCurveTo(-120*s,20*s,-110*s,-110*s,0,-112*s);ctx.bezierCurveTo(110*s,-110*s,120*s,20*s,44*s,88*s);ctx.closePath();ctx.clip();
+  const C=['#ff6f9c','#fff4dc','#ffd27a','#fff4dc','#ff6f9c','#fff4dc','#7cc8ff'];for(let i=0;i<7;i++){ctx.fillStyle=C[i];ctx.beginPath();ctx.ellipse(0,-10*s,(110-i*16)*s,120*s,0,0,7);ctx.fill()}
+  ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.ellipse(-40*s,-50*s,18*s,40*s,-.3,0,7);ctx.fill();ctx.restore();heart(bx,by-128*s,10*s,'#ffffff');heart(bx,by-128*s,7*s,'#ff5a8a');
+  // a few birds
+  ctx.strokeStyle='#3b2414';ctx.lineWidth=2;for(let i=0;i<3;i++){const x=((p*60+i*140)%(w+100))-50,y=h*.2+i*24+Math.sin(p*2+i)*6,f=Math.sin(p*9+i)*5;ctx.beginPath();ctx.moveTo(x-9,y-f);ctx.quadraticCurveTo(x-4,y-6,x,y);ctx.quadraticCurveTo(x+4,y-6,x+9,y-f);ctx.stroke()}
+  caption(p<4?'Up, up and away!':p<8.5?'Look, there\'s our farm!':p<13?'Everything looks so tiny from up here.':'Shawn holds her paw the whole way down.',w,h);ctx.restore()}
+
+/* ======== rainy days: puddles to splash in, and the rain helps crops along ======== */
+const PUD={day:-1,farm:[],town:[]};
+function pudGen(){PUD.day=S.day;let rs=S.day*7919%2147483647||1;const r=()=>(rs=rs*16807%2147483647)/2147483647;
+  const pick=(m,w,h,n,ok)=>{const L=[];for(let i=0;i<400&&L.length<n;i++){const x=1+Math.floor(r()*(w-2)),y=1+Math.floor(r()*(h-2));if(ok(m[y][x])&&!L.some(q=>Math.abs(q.x-x)+Math.abs(q.y-y)<3))L.push({x,y,s:.8+r()*.5})}return L};
+  PUD.farm=pick(map,MW,MH,10,v=>v===1||v===0);PUD.town=typeof tmap!=='undefined'?pick(tmap,TW,TH,9,v=>v===1):[]}
+const wetNow=()=>S&&S.rain&&!winter();
+function pudList(){if(!wetNow())return[];if(PUD.day!==S.day)pudGen();return S.scene==='farm'?PUD.farm:S.scene==='town'?PUD.town:[]}
+function pudDraw(t,L){L.forEach(q=>{const x=q.x*T+24,y=q.y*T+30,s=q.s;E(x,y,27*s,11*s,'#4f7fa8b8');E(x,y,25*s,9.5*s,'#6f9fc8c0');E(x-5,y-2,14*s,4*s,'#b8dcf4b0');const r=(t*1.3+q.x*.37)%1;ctx.strokeStyle=`rgba(255,255,255,${.6*(1-r)})`;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x+((q.y*7)%9)-4,y,3+r*10,1.5+r*4,0,0,7);ctx.stroke();
+  if((q.x+q.y)%4===0){const hop=Math.max(0,Math.sin(t*2.2+q.x))*8;E(x+22,y-2-hop,6,4,'#4f9a3a');E(x+19,y-5-hop,1.6,1.6,'#fff');E(x+25,y-5-hop,1.6,1.6,'#fff')}})}
+let PUDLAST=null;
+function pudStep(){const L=pudList();if(!L.length)return;const q=L.find(q=>Math.abs(S.x-(q.x*T+24))<20&&Math.abs(S.y-(q.y*T+30))<12);if(q&&q!==PUDLAST&&P.moving){burst(S.x,S.y-4,'#9fd0f0',8,'drop');noise(.12,.04,1800)}PUDLAST=q||null}
+function pudNear(){const L=pudList();return L.find(q=>Math.abs(S.x-(q.x*T+24))<30&&Math.abs(S.y-(q.y*T+30))<22)}
+function pudJump(q){if(!S.pud||S.pud.d!==S.day)S.pud={d:S.day,n:0,j:{}};const k=S.scene+q.x+','+q.y;startAnim('act',2,4,9,2,()=>{burst(q.x*T+24,q.y*T+26,'#9fd0f0',20,'drop');burst(q.x*T+24,q.y*T+20,'#ffffff',6,'drop');noise(.3,.08,1400);tone(330,.08,'triangle',.05,1.4);
+    if(!S.pud.j[k]){S.pud.j[k]=1;S.pud.n++;S.puddles=(S.puddles||0)+1;rest(3);floatText(S.x,S.y-100,['Splash!','Sploosh!','Ker-splash!','Wheee!'][S.pud.n%4]+' +3 energy','#cfeaff');if(S.pud.n===5)setTimeout(()=>say('','Jessi-Cat\'s boots are full of rainwater and she couldn\'t be happier.'),500);albAdd('puddle',300)}
+    else floatText(S.x,S.y-100,'Splash!','#cfeaff')})}
+BADGES.push(['puddle','heart','Puddle jumper','Splash in 25 puddles',()=>(S.puddles||0)>=25]);
+
+/* ======== market stall in Pawsley Village ======== */
+const MKX=17,MKY=17;
+setTimeout(()=>{tmap[MKY][MKX]=52;tmap[MKY][MKX+1]=52;TSOLID.add(52)},0);
+const mktSell=()=>ITEMS.filter(k=>!FOODS[k]&&(S.pouch[k]||0)>0);
+let MK=null;
+function openStall(){if(S.mktD===S.day){say('Market stall','The stall is closed up for the day. Come back tomorrow to sell more!');return}
+  if(S.time<540||S.time>=1080){say('Market stall','The market is open from 9 AM to 6 PM. Shoppers are home right now.');return}
+  const L=mktSell();if(!L.length){say('Market stall','The stall is ready, but her pouch is empty. Bring crops, flowers, fish or gems to sell!');return}
+  if(!MK||MK.d!==S.day)MK={d:S.day,pr:{},on:{}};L.forEach(k=>{if(MK.pr[k]==null)MK.pr[k]=1;if(MK.on[k]==null)MK.on[k]=L.indexOf(k)<6});stallPanel()}
+function stallPanel(){const L=mktSell();
+  openPanel('Jessi-Cat\'s market stall','<p class="dhelp">Pick what to sell and set your own prices. Shoppers pay up to a little over the basket price, and they\'ll haggle if it\'s higher. Price it too high and they walk away! '+(isWeekend(S.day)||mktBonus()>1?'<b>It\'s the weekend, so more shoppers come and they spend a bit more.</b>':'')+'</p>'+
+    L.map(k=>{const b=priceOf(k),m=MK.pr[k],on=MK.on[k];return `<div class="item"><img src="${itemImg(k)}" alt=""><div><b>${escH(nameOf(k))} ×${S.pouch[k]}</b><small>Basket price ${b} · Your price <b>${Math.round(b*m)}</b> (${Math.round(m*100)}%)</small></div><div class="b"><button class="alt sm" data-mkp="${k}" data-d="-1">−</button><button class="alt sm" data-mkp="${k}" data-d="1">+</button><button class="${on?'':'alt'} sm" data-mko="${k}">${on?'Selling':'Off'}</button></div></div>`}).join('')+
+    `<div class="b2row" style="margin-top:10px"><button data-mkgo ${L.some(k=>MK.on[k])?'':'disabled'}>Open for business</button></div>`)}
+$('pBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!MK)return;
+  if(b.dataset.mkp){const k=b.dataset.mkp;MK.pr[k]=Math.max(.6,Math.min(2,Math.round((MK.pr[k]+(+b.dataset.d)*.1)*10)/10));SFX.blip();stallPanel()}
+  else if(b.dataset.mko){const k=b.dataset.mko;MK.on[k]=!MK.on[k];SFX.blip();stallPanel()}
+  else if(b.hasAttribute('data-mkgo')){closeShop();mktStart()}});
+function mktStart(){const we=isWeekend(S.day)||mktBonus()>1,who=Object.keys(NPCS).filter(k=>!NPCS[k].love&&NPCS[k].n);MK.q=[];const n=5+(we?2:0)+Math.floor(Math.random()*2);
+  for(let i=0;i<n;i++)MK.q.push(who[Math.floor(Math.random()*who.length)]);MK.sold=0;MK.coins=0;MK.base=0;MK.we=we;S.mktD=S.day;held.clear();
+  say('Market stall','Jessi-Cat sets out her goods and flips the sign to OPEN. Here come the shoppers!');mktNext()}
+function mktStock(){return mktSell().filter(k=>MK.on[k])}
+function mktSale(o,k,n,each){n=Math.min(n,S.pouch[k]||0);if(n<=0)return;S.pouch[k]-=n;S.coins+=n*each;MK.sold+=n;MK.coins+=n*each;MK.base+=n*priceOf(k);S.shipped=(S.shipped||0)+n;const f=S.friends[o.k]||(S.friends[o.k]={p:0,talked:0,gifted:0,met:1});f.p+=3;SFX.coin()}
+function mktNext(){const st=mktStock();if(!MK.q.length||!st.length){mktEnd(st.length?'':'Sold out!');return}
+  const k=MK.q.shift(),o=NPCS[k],it=st[Math.floor(Math.random()*st.length)],b=priceOf(it),pr=Math.round(b*MK.pr[it]),r=MK.pr[it],hs=hearts(k),w=1.12+hs*.03+(MK.we?.1:0)+(Math.random()-.5)*.16,nm=nameOf(it).toLowerCase(),want=1+Math.floor(Math.random()*(MK.we?3:2));
+  if(r<=w){const n=Math.min(want,S.pouch[it]);mktSale(o,it,n,pr);say(o.n,['"'+(n>1?n+' '+nm+'s for '+pr+' each':'A '+nm+' for '+pr)+'? Sold! What a lovely stall."','"Ooh, '+nm+'! I\'ll take '+(n>1?n:'one')+'."','"Fresh from your farm? Then I want '+(n>1?n:'one')+', please!"'][Math.floor(Math.random()*3)]+' (+'+n*pr+' coins)',[['Next shopper',()=>mktNext()]]);return}
+  if(r<=w+.55){const off=Math.max(Math.round(b*(w-.05)),Math.min(pr-1,Math.round(b*w)));const keep=Math.max(.12,Math.min(.85,1-(r-w)/.55));
+    say(o.n,'"'+pr+' coins for a '+nm+'? Hmm... would you take '+off+'?"',[['Deal, '+off,()=>{mktSale(o,it,1,off);say(o.n,'"Wonderful, thank you!" (+'+off+' coins)',[['Next shopper',()=>mktNext()]])}],['Hold firm at '+pr,()=>{if(Math.random()<keep){mktSale(o,it,1,pr);say(o.n,'"Oh, alright. It does look perfect." (+'+pr+' coins)',[['Next shopper',()=>mktNext()]])}else say(o.n,'"Too rich for me today. Maybe next time!"',[['Next shopper',()=>mktNext()]])}],['Sorry, no',()=>say(o.n,'"No worries! Good luck today."',[['Next shopper',()=>mktNext()]])]]);return}
+  say(o.n,'"'+pr+' coins for a '+nm+'?! Oh my. I\'ll just look, thanks."',[['Next shopper',()=>mktNext()]])}
+function mktEnd(why){S.time=Math.min(1260,S.time+120);const d=MK.coins-MK.base;if(MK.sold)S.firsts.market=1;S.mktSold=(S.mktSold||0)+MK.sold;
+  say('Market stall',(why?why+' ':'')+'The market winds down. Jessi-Cat sold '+MK.sold+' item'+(MK.sold===1?'':'s')+' for '+MK.coins+' coins'+(MK.sold?(d>0?', that\'s '+d+' more than the shipping basket would pay!':d<0?', a little under the basket price, but the shoppers loved her.':'.'):'.')+' Anything left is still in her pouch.');
+  if(MK.sold&&!S.firsts.mktShawn){S.firsts.mktShawn=1;say('Shawn','"I heard you opened a market stall! My wife, the business mogul. I\'m so proud of you, Hunnybuns."')}albAdd('market',200);save()}
+function drawStall(t){const x=(MKX+1)*T,y=(MKY+1)*T-4,open=S&&S.mktD!==S.day&&S.time>=540&&S.time<1080;E(x,y+2,54,9,'#00000030');
+  R(x-46,y-84,5,84,'#7a4e2a');R(x+41,y-84,5,84,'#7a4e2a');R(x-50,y-36,100,30,'#a8703e');R(x-50,y-36,100,5,'#c98f55');R(x-50,y-8,100,4,'#7a4e2a');
+  [[-38,'#ff8a3a'],[-14,'#e0404a'],[10,'#7cc46a'],[30,'#ffd44a']].forEach(([dx,c],i)=>{R(x+dx-2,y-50,20,16,'#8a5a2e');for(let j=0;j<4;j++)E(x+dx+3+(j%2)*9,y-50-(j>>1)*5,4.5,4.5,c)});
+  for(let i=0;i<6;i++){ctx.fillStyle=i%2?'#fff4dc':'#f36f9c';ctx.beginPath();ctx.moveTo(x-54+i*18,y-100);ctx.lineTo(x-54+(i+1)*18,y-100);ctx.lineTo(x-54+(i+1)*18,y-80);ctx.arc(x-54+i*18+9,y-80,9,0,Math.PI);ctx.fill()}
+  R(x-56,y-104,112,6,'#c0466f');ctx.fillStyle='#fff4dc';ctx.strokeStyle='#5e3a1a';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-44,y-128,88,22,6);ctx.fill();ctx.stroke();
+  ctx.font='15px "Jersey 10",sans-serif';ctx.fillStyle='#c0466f';ctx.textAlign='center';ctx.fillText(S&&S.mktD===S.day?'Closed today':'Jessi\'s Market',x,y-112);ctx.textAlign='left';
+  if(open){const b=Math.sin(t*3)*2;heart(x+52,y-120+b,5,'#ff5a8a')}}
+const _b8actTown=actTown;actTown=function(tx,ty){if(ty===MKY&&(tx===MKX||tx===MKX+1)){openStall();return}return _b8actTown(tx,ty)};
+SC.town.act=actTown;
+
+/* ======== hooks ======== */
+const _b8fe=b4FarmEnts;b4FarmEnts=function(ents,t){_b8fe(ents,t);if(!S)return;const L=pudList();if(L.length)ents.push([1,()=>pudDraw(t,L)])};
+{const d=SC.town.draw;SC.town.draw=function(t){d(t);const L=pudList();if(L.length)pudDraw(t,L);drawStall(t)}}
+const _b8act=act;act=function(){if(S&&playing&&!busy()&&!BAL){const q=pudNear();if(q){const[tx,ty]=facingTile(),v=S.scene==='farm'?(map[ty]||[])[tx]:-1;if(v!==2&&v!==6&&v!==8&&v!==9&&!npcAt(tx,ty)){pudJump(q);return}}}return _b8act()};
+const _b8busy=busy;busy=function(){return !!BAL||_b8busy()};
+const _b8up=update;update=function(dt){if(S&&playing&&BAL){balTick(dt);return}_b8up(dt);if(!S||!playing)return;pudStep()};
+const _b8draw=draw;draw=function(t){const pl=playing;if(BAL&&S){playing=false;try{_b8draw(t)}finally{playing=pl}if(BAL)balDraw(t);return}_b8draw(t)};
+const _b8dp=drawPlayer;drawPlayer=function(){if(BAL)return;_b8dp()};
+const _b8nd=newDay;newDay=function(){_b8nd();if(S.prevWx==='rain'||S.prevWx==='storm'){let n=0;Object.values(S.plots).forEach(p=>{if(p.c&&!p.harv&&p.g<CROPS[p.c].days&&inSeason(p.c,curSeason())&&Math.random()<.3){p.g++;n++}});S.rainBoost=n}};
+const _b8mn=morningNews;morningNews=function(){_b8mn();if(b2Prev())return;if(S.rainBoost){say('','The rain gave the field a boost! '+S.rainBoost+' crop'+(S.rainBoost>1?'s':'')+' grew a little extra overnight.');S.rainBoost=0}
+  if(wetNow()&&!S.firsts.pudHint){S.firsts.pudHint=1;say('Rainy day!','Puddles everywhere! Stand by one and press Do it to jump in.')}};
+{const _f=b5Fun;b5Fun=function(o){const _s=say;say=function(w,txt,ch){if(ch&&ch.some(c=>c&&c[0]==='Date night')){const i=ch.findIndex(c=>c[0]==='Never mind');ch=ch.slice(0,i).concat([['Hot air balloon ride',()=>balloonAsk(o)]],ch.slice(i))}return _s(w,txt,ch)};try{_f(o)}finally{say=_s}}}
+
+/* ---- Batch 9: a refreshed HUD (wooden cards, tidier pouch and seed bar). "HUD: Classic" in the bottom bar switches back. ---- */
+let HUDC=false;try{HUDC=localStorage.getItem('jcf-hud')==='classic'}catch(e){}
+function woodCard(x,y,w,h,r=14){ctx.fillStyle='#00000030';ctx.beginPath();ctx.roundRect(x+1,y+4,w,h,r);ctx.fill();ctx.fillStyle='#8a5a2e';ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.strokeStyle='#4a2c12';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.strokeStyle='#b07a44';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x+2.5,y+2.5,w-5,h-5,r-2);ctx.stroke();const g=ctx.createLinearGradient(0,y+6,0,y+h-6);g.addColorStop(0,'#fffaf0');g.addColorStop(1,'#f6e2c0');ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x+6,y+6,w-12,h-12,r-5);ctx.fill()}
+function hudCoin(x,y,r=8){E(x,y+1,r,r,'#a8701a');E(x,y,r,r,'#f2b72e');E(x,y,r*.62,r*.62,'#ffd45a');ctx.fillStyle='#fff6c8';ctx.fillRect(x-r*.45,y-r*.5,r*.3,r*.3)}
+function hudClock(x,y,tm){E(x,y,9,9,'#5e3a1a');E(x,y,7.5,7.5,'#fffaf0');const h=(tm/60)%12,m=tm%60;ctx.strokeStyle='#5e3a1a';ctx.lineWidth=1.8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.sin(h/12*6.283)*4,y-Math.cos(h/12*6.283)*4);ctx.moveTo(x,y);ctx.lineTo(x+Math.sin(m/60*6.283)*6,y-Math.cos(m/60*6.283)*6);ctx.stroke()}
+function hudBag(x,y){E(x,y+3,12,10,'#7a4e2a');E(x,y+2,11,9,'#c98f55');R(x-6,y-9,12,5,'#c98f55');E(x,y-5,7,2.5,'#7a4e2a');ctx.strokeStyle='#ff6f9c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-6,y-5);ctx.lineTo(x+6,y-5);ctx.stroke();heart(x,y+3,3,'#ff6f9c')}
+function hudBar(x,y,w,v,c1,c2){ctx.fillStyle='#e2c79a';ctx.beginPath();ctx.roundRect(x,y-5,w,10,5);ctx.fill();if(v>0){const g=ctx.createLinearGradient(0,y-5,0,y+5);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y-5,Math.max(10,w*Math.min(1,v/100)),10,5);ctx.fill();ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(x+4,y-3.5,Math.max(2,w*Math.min(1,v/100)-8),2)}}
+function hud2(scene){const W=VW*T,H=VH*T,F='"Jersey 10",sans-serif',nar=VW<14;ctx.textAlign='left';ctx.textBaseline='middle';
+  // status card: date, weather, time, health and energy
+  const cw=nar?184:214,ch=nar?88:94;woodCard(8,8,cw,ch);ctx.fillStyle='#c0466f';ctx.font=(nar?21:23)+'px '+F;ctx.fillText(hudDate(S.day),20,29);weatherIcon(S.weather||'sun',cw-14,30);
+  const hh=Math.floor(S.time/60),mi=Math.floor(S.time%60/10)*10;hudClock(28,52,S.time);ctx.fillStyle='#3b2414';ctx.font=(nar?19:21)+'px '+F;ctx.fillText(((hh+11)%12+1)+':'+String(mi).padStart(2,'0')+(hh<12||hh===24?' am':' pm'),42,53);
+  ctx.font='15px '+F;ctx.fillStyle='#a07a5a';ctx.textAlign='right';ctx.fillText(SEASONS[curSeason()],cw-4,53);ctx.textAlign='left';
+  [[S.hp,'x_heart','#ff7a98','#d63e62'],[S.sta,'x_sparkle',S.sta<=20?'#ffb35a':'#7ed46a',S.sta<=20?'#d9781e':'#3f9a35']].forEach(([v,ic,a,b],i)=>{const y=(nar?70:72)+i*14;art(ic,25,y,i?.34:.4,.5,.5);hudBar(38,y,cw-48,v,a,b)});
+  // pouch card: coins, item count and the four biggest stacks (tap to open)
+  const its=ITEMS.filter(k=>S.pouch[k]>0).sort((a,b)=>S.pouch[b]-S.pouch[a]),show=its.slice(0,nar?2:4),pw=Math.max(nar?158:150,22+show.length*(nar?50:54)),px=W-pw-8,ph=show.length?94:52;woodCard(px,8,pw,ph);
+  hudBag(px+24,30);ctx.font='15px '+F;ctx.fillStyle='#7a5a3a';{const n=its.reduce((a,k)=>a+S.pouch[k],0);if(!nar)ctx.fillText(n?n+' in pouch':'Pouch empty',px+40,31)}
+  hudCoin(px+pw-62-String(S.coins).length*7,30);ctx.font='21px '+F;ctx.fillStyle='#3b2414';ctx.textAlign='right';ctx.fillText(S.coins,px+pw-14,31);ctx.textAlign='left';
+  if(show.length){R(px+12,47,pw-24,2,'#e2c79a');show.forEach((k,i)=>{const x=px+16+i*(nar?50:54);itemIcon(k,x+12,72);ctx.font='17px '+F;ctx.fillStyle='#3b2414';ctx.fillText('×'+S.pouch[k],x+24,80)})}
+  // seed bar (same slots and tap targets as before)
+  if(scene==='farm'){const b=barInfo();if(!b.vis.length){woodCard(W/2-124,H-54,248,44,12);ctx.font='19px '+F;ctx.fillStyle='#7a5a3a';ctx.textAlign='center';ctx.fillText('No seeds. Visit Hazel in town!',W/2,H-32);ctx.textAlign='left'}
+    else{const x0=b.x0-8,x1=b.x0+b.vis.length*60+4;woodCard(x0,H-72,x1-x0,68,14);
+      b.vis.forEach((k,i)=>{const x=b.x0+i*60,y=H-64,on=ORDER[S.sel]===k,ok=inSeason(k,curSeason())||S.scene==='gh';
+        ctx.fillStyle=on?'#ffe3a0':'#fffaf0';ctx.strokeStyle=on?'#c0466f':'#c9a47a';ctx.lineWidth=on?3.5:2;ctx.beginPath();ctx.roundRect(x+2,y+2,52,52,9);ctx.fill();ctx.stroke();
+        ctx.globalAlpha=ok?1:.4;spr('seeds',x+18,y+44,.36);spr(k+'_item',x+38,y+36,.32);ctx.globalAlpha=1;ctx.fillStyle='#3b2414';ctx.font='18px '+F;ctx.textAlign='right';ctx.fillText(S.seeds[k],x+50,y+46);ctx.textAlign='left';ctx.font='14px '+F;ctx.fillStyle='#a07a5a';ctx.fillText(i+1,x+7,y+12)});
+      const si=b.vis.indexOf(ORDER[S.sel]);if(si>=0){const k=ORDER[S.sel],nm=CROPS[k].name+(inSeason(k,curSeason())||S.scene==='gh'?'':' (out of season)'),cx=b.x0+si*60+28;ctx.font='17px '+F;const tw=ctx.measureText(nm).width+20,bx=Math.max(8,Math.min(W-tw-8,cx-tw/2));ctx.fillStyle='#5e3a1aee';ctx.beginPath();ctx.roundRect(bx,H-98,tw,22,8);ctx.fill();ctx.fillStyle='#fff4dc';ctx.textAlign='center';ctx.fillText(nm,bx+tw/2,H-87);ctx.textAlign='left'}}}
+  ctx.textBaseline='alphabetic'}
+const _b9hud=hud;hud=function(){if(HUDC){_b9hud();return}const sc=S.scene;hud2(sc==='gh'?'farm':sc);if(sc==='snow')snowHud()};
+{const mb=$('mute');if(mb){mb.insertAdjacentHTML('afterend','<button class="mute" id="hudBtn"></button>');const hb=$('hudBtn'),lab=()=>hb.textContent=HUDC?'HUD: Classic':'HUD: New';lab();hb.onclick=()=>{HUDC=!HUDC;try{localStorage.setItem('jcf-hud',HUDC?'classic':'new')}catch(e){}lab()}}}
+
 }
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
