@@ -96,16 +96,25 @@ html,body{overscroll-behavior:none}body{touch-action:manipulation;-webkit-touch-
 .touch .pad{margin-top:8px;flex:none;padding:0 6px}.touch .bar{margin-top:6px;flex:none}
 .touch .decor{flex:none;max-height:44dvh;overflow:auto;margin-top:8px}.touch .decor.on~.pad{display:none}
 @media (orientation:landscape) and (max-height:560px){
+  /* landscape phone: the picture fills the screen and the controls float over its corners */
   .touch h1{display:none}
-  .touch .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
-  .touch .pad{display:contents}
-  .touch .dpad{grid-area:1/1/3/2}
-  .touch .frame{grid-area:1/2/3/3;height:100%}
-  .touch .acts{grid-area:1/3;width:150px;justify-content:center}
-  .touch .bar{grid-area:2/3;margin:0;flex-wrap:wrap;gap:6px}.touch .bar .mute{font-size:16px;padding:2px 8px}
+  .touch .wrap{position:fixed;inset:0;height:auto}
+  .touch .frame{padding:4px;border-radius:10px}
+  .touch .pad{display:block;margin:0;padding:0;height:0}
+  .touch .dpad{position:absolute;z-index:5;left:calc(max(6px,env(safe-area-inset-left)) + 14px);bottom:calc(max(8px,env(safe-area-inset-bottom)) + 12px);grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px)}
+  .touch .acts{position:absolute;z-index:5;right:calc(max(6px,env(safe-area-inset-right)) + 14px);bottom:calc(max(8px,env(safe-area-inset-bottom)) + 12px);display:grid;grid-template-columns:auto auto;gap:8px 10px;align-items:center;justify-items:center}
+  .touch .acts .a{width:80px;height:80px}.touch .acts .s{width:58px;height:58px}
+  .touch .dpad button,.touch .acts button{opacity:.62;box-shadow:0 3px 0 #5e3a1a99}
+  .touch .dpad button:active,.touch .acts button:active{opacity:.95}
+  .touch #bMore{display:block;width:46px;height:46px;min-height:0;border-radius:50%;font-size:22px}
+  .touch .wrap:has(.dlg.on) .pad,.touch .wrap:has(.ov.on) .pad,.touch .wrap:has(.bar.open) .pad{visibility:hidden}
+  .touch .dlg{font-size:19px;padding:8px 12px;max-height:94%;overflow:auto}.touch .dlg button{min-height:40px;font-size:19px;padding:4px 12px}
+  .touch .bar{display:none;position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;flex-direction:column;gap:10px;background:var(--cream);border:4px solid var(--wood2);border-radius:14px;padding:14px 18px;box-shadow:0 6px 0 var(--wood2),0 12px 30px #0007}
+  .touch .bar.open{display:flex}.touch .bar .mute{font-size:20px;min-height:44px;padding:4px 18px;width:100%}
   .touch .decor.on{position:fixed;right:0;top:0;bottom:0;width:min(48vw,340px);max-height:none;margin:0;z-index:6;border-radius:14px 0 0 14px}
-  .touch .decor.on~.pad .dpad{display:none}
+  .touch .wrap:has(.decor.on) .frame{margin-right:min(48vw,340px)}
 }
+#bMore{display:none}
 /* dedication splash */
 #splash{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;text-align:center;padding:max(10px,env(safe-area-inset-top)) 16px max(26px,env(safe-area-inset-bottom));background:#7ec4f2 62% 100%/cover no-repeat;image-rendering:pixelated;cursor:pointer;transition:opacity .5s}
 #splash::before{content:'';position:absolute;inset:0;background:linear-gradient(#0000 70%,#0005)}
@@ -153,7 +162,7 @@ html,body{overscroll-behavior:none}body{touch-action:manipulation;-webkit-touch-
   </div>
   <div class="pad" id="pad">
     <div class="dpad"><button class="u" data-d="up">▲</button><button class="l" data-d="left">◀</button><button class="r" data-d="right">▶</button><button class="d" data-d="down">▼</button></div>
-    <div class="acts"><button class="s alt" id="tRun" aria-pressed="false">Run</button><button class="s alt" id="tSeed">Seed</button><button class="a" id="tAct">Do it</button></div>
+    <div class="acts"><button class="s alt" id="bMore" aria-label="Menu">☰</button><button class="s alt" id="tRun" aria-pressed="false">Run</button><button class="s alt" id="tSeed">Seed</button><button class="a" id="tAct">Do it</button></div>
   </div>
   <div class="bar"><button class="mute alt" id="mute">Music on</button><button class="mute alt" id="bFull" style="display:none">Full screen</button><button class="mute alt" id="bMenu" style="display:none">Save &amp; menu</button><button class="mute" id="bDeco" style="display:none">Decorate</button><p class="hint">Move <kbd>Arrows</kbd>/<kbd>WASD</kbd> · Run hold <kbd>Shift</kbd> or toggle <kbd>R</kbd> · Do the thing <kbd>Space</kbd> · Pick seed <kbd>1</kbd>–<kbd>4</kbd> or <kbd>Q</kbd>/<kbd>E</kbd> · Walk into the house and sleep in the bed, use the basket to ship, follow the path east to Whisker Woods, the town, the beach and the mine, visit the barn door for animals, the shops in town (9 AM to 6 PM) for seeds, food and tools · <kbd>B</kbd> pouch · <kbd>F</kbd> decorates inside the house · <kbd>C</kbd> calendar</p></div>
 </div>
@@ -406,7 +415,7 @@ function newDay(){const wx=S.forecast||'sun',wet=wx==='rain'||wx==='storm',se=cu
   if((festToday()||{}).n==='Blossom Day')for(let i=0;i<40;i++){const x=1+Math.floor(Math.random()*(WW-2)),y=1+Math.floor(Math.random()*(WH-2));if(wmap[y][x]===0&&!S.woods.items.some(it=>it.x===x&&it.y===y))S.woods.items.push({x,y,k:'flower'})}
   wakeInBed()}
 const ownedSeeds=()=>ORDER.filter(k=>S.seeds[k]>0);
-function barInfo(){const list=ownedSeeds(),N=VW<16?5:8;let i=list.indexOf(ORDER[S.sel]);if(i<0&&list.length){i=0;S.sel=ORDER.indexOf(list[0])}const st=Math.max(0,Math.min(i-(N>>1),list.length-N)),vis=list.slice(st,st+N);return{vis,x0:VW*T/2-vis.length*30+2,more:list.length>N}}
+function barInfo(){const list=ownedSeeds(),N=VW<16||LAND?5:8;let i=list.indexOf(ORDER[S.sel]);if(i<0&&list.length){i=0;S.sel=ORDER.indexOf(list[0])}const st=Math.max(0,Math.min(i-(N>>1),list.length-N)),vis=list.slice(st,st+N);return{vis,x0:VW*T/2-vis.length*30+2,more:list.length>N}}
 function cycleSeed(d){const l=ownedSeeds();if(!l.length)return;let i=l.indexOf(ORDER[S.sel]);i=i<0?0:(i+d+l.length)%l.length;S.sel=ORDER.indexOf(l[i])}
 function plantStage(p){const d=CROPS[p.c].days;if(p.g>=d)return 3;if(p.g===0)return 0;return 1+Math.floor((p.g-1)*2/(d-1))}
 
@@ -430,6 +439,7 @@ addEventListener('blur',()=>{held.clear();runHeld=false});
 document.querySelectorAll('.dpad button').forEach(b=>{const d=b.dataset.d;b.addEventListener('pointerdown',e=>{audio();if(DC.on){decoMove(d);return}b.setPointerCapture(e.pointerId);held.add(d)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>held.delete(d)))});
 $('tAct').addEventListener('pointerdown',e=>{e.preventDefault();audio();if(shopOn)return;if(DC.on){decoAct();return}act()});
 $('tSeed').addEventListener('click',()=>{if(S)cycleSeed(1)});
+{const bar=document.querySelector('.bar');$('bMore').addEventListener('click',e=>{e.stopPropagation();bar.classList.toggle('open')});bar.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>bar.classList.remove('open'),0)});document.addEventListener('pointerdown',e=>{if(bar.classList.contains('open')&&!e.target.closest('.bar')&&e.target.id!=='bMore')bar.classList.remove('open')})}
 cv.addEventListener('pointerdown',e=>{if(!playing||!S)return;const r=cv.getBoundingClientRect(),lx=(e.clientX-r.left)/r.width*VW*T,ly=(e.clientY-r.top)/r.height*VH*T;
   if(lx<190&&ly<70&&!DC.on&&!busy()){openCalendar();return}
   if(lx>VW*T-150&&ly<60&&!DC.on&&!busy()){openPouch();return}
@@ -1192,10 +1202,10 @@ for(const k in FURN){const f=FURN[k],key='f_'+k;if(!A[key])continue;
     if(k==='record'&&musicOn){ctx.fillStyle='#c0466f';ctx.font='20px "Jersey 10",sans-serif';ctx.textAlign='center';ctx.fillText('♪',x+34+Math.sin(t*3)*4,y-10-(t*12%14))}}}
 
 
-let dpr=1,cw=0,ch=0;
+let dpr=1,cw=0,ch=0,LAND=false;
 function resize(){const sc=$('screen');
   if(document.documentElement.classList.contains('touch')){const f=sc.parentElement,W=f.clientWidth-12,H=f.clientHeight-12;if(W<60||H<60)return;let t;
-    if(W>H*1.1){VH=9;t=H/VH;VW=Math.max(10,Math.min(16,Math.floor(W/t)));t=Math.min(t,W/VW)}else{VW=10;t=W/VW;VH=Math.max(8,Math.min(12,Math.floor(H/t)));t=Math.min(t,H/VH)}
+    LAND=W>H*1.1;if(LAND){VH=9;t=H/VH;VW=Math.max(10,Math.min(22,Math.floor(W/t)));t=Math.min(t,W/VW)}else{VW=10;t=W/VW;VH=Math.max(8,Math.min(12,Math.floor(H/t)));t=Math.min(t,H/VH)}
     const w=Math.floor(VW*t)+'px',h=Math.floor(VH*t)+'px';if(sc.style.width!==w||sc.style.height!==h){sc.style.aspectRatio='auto';sc.style.width=w;sc.style.height=h}}
   else{const nar=document.querySelector('.wrap').clientWidth<640;VW=nar?10:16;VH=12;if(sc.style.aspectRatio!==(nar?'10 / 12':'4 / 3'))sc.style.aspectRatio=nar?'10 / 12':'4 / 3'}
   const r=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);cw=r.width;ch=r.height;cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);ground=null}
@@ -1283,7 +1293,7 @@ function hud(){const W=VW*T,H=VH*T;ctx.textAlign='left';ctx.textBaseline='middle
   const h=Math.floor(S.time/60),mi=Math.floor(S.time%60/10)*10;ctx.fillStyle='#3b2414';ctx.font='21px "Jersey 10",sans-serif';ctx.fillText(((h+11)%12+1)+':'+String(mi).padStart(2,'0')+(h<12||h===24?' am':' pm'),22,50);
   ctx.fillStyle='#e0a020';ctx.beginPath();ctx.arc(116,50,7,0,7);ctx.fill();ctx.fillStyle='#3b2414';ctx.fillText(S.coins,128,50);
   panel(10,72,176,44);[[S.hp,'x_heart','#e0486a'],[S.sta,'x_sparkle',S.sta<=20?'#e08a2a':'#58b84a']].forEach(([v,ic,col],i)=>{const y=84+i*18;art(ic,26,y,i?.42:.5,.5,.5);ctx.fillStyle='#e2c79a';ctx.beginPath();ctx.roundRect(40,y-5,134,10,5);ctx.fill();if(v>0){ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(40,y-5,Math.max(10,134*v/100),10,5);ctx.fill()}});
-  {const its=ITEMS.filter(k=>S.pouch[k]>0),per=VW<16?4:7,rows=Math.max(1,Math.ceil(its.length/per)),cols=its.length?Math.min(its.length,per):0,pw=its.length?cols*58+14:130;panel(W-pw-10,10,pw,rows*48+8);
+  {const its=ITEMS.filter(k=>S.pouch[k]>0),per=VW<16?4:VW>=19?10:7,rows=Math.max(1,Math.ceil(its.length/per)),cols=its.length?Math.min(its.length,per):0,pw=its.length?cols*58+14:130;panel(W-pw-10,10,pw,rows*48+8);
     ctx.font='21px "Jersey 10",sans-serif';ctx.fillStyle='#7a5a3a';if(!its.length)ctx.fillText('Pouch is empty',W-pw+4,38);
     its.forEach((k,i)=>{const x=W-pw+4+(i%per)*58,y=12+Math.floor(i/per)*48;itemIcon(k,x+14,y+26);ctx.fillStyle='#3b2414';ctx.fillText('×'+S.pouch[k],x+30,y+26)})}
   if(S.scene==='farm'){const b=barInfo();if(!b.vis.length){panel(W/2-112,H-46,224,34);ctx.font='19px "Jersey 10",sans-serif';ctx.fillStyle='#7a5a3a';ctx.textAlign='center';ctx.fillText('No seeds. Visit Hazel in town!',W/2,H-29);ctx.textAlign='left'}
