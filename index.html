@@ -208,7 +208,7 @@ const M=ASSETS.meta, F=M.farm, A=ART.meta, SK=['sp','su','fa','wi'];
 // art(): sprite from the ChatGPT-made atlas, anchored bottom-centre by default
 function art(k,x,y,s=.5,ax=.5,ay=1,c=ctx){const r=A[k];if(!r)return;c.drawImage(IM.art,r[0],r[1],r[2],r[3],x-r[2]*s*ax,y-r[3]*s*ay,r[2]*s,r[3]*s)}
 function gt(c,k,x,y,w=T,h=T){const r=A[k];c.drawImage(IM.art,r[0],r[1],r[2],r[3],x*T,y*T,w,h)}
-const GAMEVER='9.5',BUILT='Dec 11, 11:11 AM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
+const GAMEVER='9.6',BUILT='Dec 11, 11:33 AM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
 const CH=ART.chars||{};
 function chr(key,row,col,x,y){const r=A['ch_'+key],c=CH[key];ctx.drawImage(IM.art,r[0]+col*c.fw,r[1]+row*c.fh,c.fw,c.fh,x-c.ax*.5,y-c.ay*.5,c.fw*.5,c.fh*.5)}
 function grassTile(c,x,y){const r=A['grass_'+SK[curSeason()]];c.drawImage(IM.art,r[0],r[1],r[2],r[3],x,y,T,T)}
@@ -966,7 +966,7 @@ async function openLetter(id){const l=mbox().list.find(x=>x.id===id);if(!l)retur
   openPanel(l.title,`<p class="dhelp">${fmtDay(l.at)}</p><div class="letter">${escH(l.text).replace(/\n/g,'<br>')}</div>${img}<div class="btns" style="margin-top:10px"><button class="alt" data-mback>Back to mailbox</button></div>`);
   if(first){burst(S.x,S.y-50,'#ff9ac0',14,'heart');save()}}
 /* ---- horse: bought at the stable stall in town, lives beside the barn ---- */
-const HORSEP=3000,HSAD=[40,39,39,40],HSX=[0,12,-12,0],HHIP=.62;   // saddle height above the hooves, by facing (down,left,right,up)
+const HORSEP=3000,HSAD=[40,39,39,40],HSX=[0,12,-12,0],HHIP=.62,HLEG=.62,HSPL=7;   // saddle height above the hooves, by facing (down,left,right,up)
 function horseHome(){const h=S.horse;h.sc='farm';h.x=12.5*T;h.y=19.7*T;h.dir=0}
 function openStable(){if(!CH.horse){say('Pawsley Stables','"Our horses are out in the far meadow today. Come back soon!"');return}
   if(S.horse){openPanel('Pawsley Stables','<p class="dhelp">'+escH(S.horse.n)+' already lives on your farm, right beside the barn. The stable hand waves hello.</p>');return}
@@ -979,7 +979,11 @@ function horseMenu(){const h=S.horse,c=[['Ride',()=>{S.riding=true;S.x=h.x;S.y=h
 function dismount(here){if(!S.riding)return;S.riding=false;const h=S.horse;if(here&&S.scene==='farm'){h.sc='farm';h.x=S.x;h.y=S.y;h.dir=S.dir;const side=S.dir===1||S.dir===2;const tries=side?[[0,36],[0,-36]]:[[42,0],[-42,0]];for(const[ox,oy]of tries)if(!hit(S.x+ox,S.y+oy)){S.x+=ox;S.y+=oy;break}}else{horseHome();floatText(S.x,S.y-90,h.n+' trots home to the barn','#fff')}SFX.blip()}
 function drawRider(){const h=S.horse,row=S.dir,col=P.moving?P.wf:0,bob=P.moving?Math.abs(Math.sin(P.wf*1.57))*2:0;
   E(S.x,S.y-1,28,8,'#00000035');const her=()=>{let sh='walk';if(S.wear&&M['o_'+S.wear+'_walk'])sh='o_'+S.wear+'_walk';const m=M[sh],s=.5,cut=m.ay*HHIP;ctx.save();ctx.beginPath();ctx.rect(S.x+HSX[row]-60,S.y-HSAD[row]-bob-200,120,200);ctx.clip();
-    ctx.drawImage(IM[sh],0,row*m.fh,m.fw,m.fh,S.x+HSX[row]-m.ax*s,S.y-HSAD[row]-bob-cut*s,m.fw*s,m.fh*s);ctx.restore()};
+    ctx.drawImage(IM[sh],0,row*m.fh,m.fw,m.fh,S.x+HSX[row]-m.ax*s,S.y-HSAD[row]-bob-cut*s,m.fw*s,m.fh*s);ctx.restore();
+    // legs astride the horse: her lower body, squashed, hanging over the flank (sides) or split around the horse (front/back)
+    const lh=m.ay-cut,ys=S.y-HSAD[row]-bob-3,hx=S.x+HSX[row]-m.ax*s,sy=row*m.fh+cut,k=HLEG;
+    if(row===1||row===2)ctx.drawImage(IM[sh],0,sy,m.fw,lh,hx,ys,m.fw*s,lh*s*k);
+    else{const hw=m.ax;ctx.drawImage(IM[sh],0,sy,hw,lh,hx-HSPL,ys,hw*s,lh*s*k);ctx.drawImage(IM[sh],hw,sy,m.fw-hw,lh,hx+hw*s+HSPL,ys,(m.fw-hw)*s,lh*s*k)}};
   chr('horse',row,col,S.x,S.y+2);her()}
 /* ---- Bramble Burrows: simple combat (cockroaches, slimes, bats; add more to FOES) ---- */
 const FOES={roach:{n:'Giant cockroach',hp:3,spd:78,dmg:8,w:44,loot:['shell',.6],move:'chase'},
