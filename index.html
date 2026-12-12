@@ -218,7 +218,7 @@ const INDOOR_SC=new Set(['gh','home','shop','mine']);
 function seasK(k){if(!SEAS_ART.has(k)||!S||INDOOR_SC.has(S.scene))return k;const k2=k+'_'+SK[curSeason()];return A[k2]?k2:k}
 function art(k,x,y,s=.5,ax=.5,ay=1,c=ctx){const r=A[seasK(k)];if(!r)return;c.drawImage(AP(r),r[0],r[1],r[2],r[3],x-r[2]*s*ax,y-r[3]*s*ay,r[2]*s,r[3]*s)}
 function gt(c,k,x,y,w=T,h=T){const r=A[seasK(k)];c.drawImage(AP(r),r[0],r[1],r[2],r[3],x*T,y*T,w,h)}
-const GAMEVER='11.1',BUILT='Dec 12, 5:16 PM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
+const GAMEVER='11.2',BUILT='Dec 12, 5:35 PM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
 const CH=ART.chars||{};
 function chr(key,row,col,x,y){const r=A['ch_'+key],c=CH[key];ctx.drawImage(AP(r),r[0]+col*c.fw,r[1]+row*c.fh,c.fw,c.fh,x-c.ax*.5,y-c.ay*.5,c.fw*.5,c.fh*.5)}
 function grassTile(c,x,y){const r=A['grass_'+SK[curSeason()]];c.drawImage(AP(r),r[0],r[1],r[2],r[3],x,y,T,T)}
@@ -864,6 +864,34 @@ setTimeout(()=>{
   // a cherry tree hidden behind the S+J heart tree's canopy
   if(wmap[2][22]===3)wmap[2][22]=0;
 },0);
+// ---- 11.2 feel: juice for pickups and coins, scene fade-in, footstep dust, sound variety ----
+let PV=1;const CAMXY=[0,0],HUDP={bag:null,coin:null},JU={fl:[],coinV:null,lastP:null,lastC:null,scene:null,fade:0,bumpB:0,bumpC:0,t:performance.now()};
+function coinShow(){if(!S)return 0;if(JU.coinV===null)JU.coinV=S.coins;return Math.round(JU.coinV)}
+function pouchSnap(){const o={};for(const k in S.pouch)if(S.pouch[k]>0)o[k]=S.pouch[k];return o}
+function scrPos(){const sc=S.scene;if(sc==='home')return[VW*T/2,VH*T/2];return[S.x-CAMXY[0],S.y-60-CAMXY[1]]}
+function juiceTick(){const now=performance.now(),dt=Math.min(.05,(now-JU.t)/1000);JU.t=now;if(!S)return dt;
+  if(JU.scene!==S.scene){if(JU.scene!==null&&!fading)JU.fade=.32;JU.scene=S.scene}
+  const P0=pouchSnap();
+  if(JU.lastP&&playing&&!CUT){const [sx,sy]=scrPos();let n=0;for(const k in P0){const d=P0[k]-(JU.lastP[k]||0);if(d>0&&n<4&&HUDP.bag){for(let i=0;i<Math.min(d,3)&&n<6;i++,n++)JU.fl.push({k,x:sx+(Math.random()-.5)*20,y:sy,tx:HUDP.bag[0],ty:HUDP.bag[1],t:-i*.08-n*.05,dur:.62,coin:0})}}}
+  JU.lastP=P0;
+  if(JU.lastC!==null&&S.coins>JU.lastC&&playing&&!CUT&&HUDP.coin){const [sx,sy]=scrPos(),n=Math.min(6,1+Math.floor(Math.log2(S.coins-JU.lastC+1)/1.5));for(let i=0;i<n;i++)JU.fl.push({coin:1,x:sx+(Math.random()-.5)*24,y:sy,tx:HUDP.coin[0],ty:HUDP.coin[1],t:-i*.07,dur:.55})}
+  if(JU.lastC!==null&&S.coins<JU.lastC)JU.coinV=Math.min(JU.coinV===null?S.coins:JU.coinV,JU.lastC);
+  JU.lastC=S.coins;
+  if(JU.coinV===null)JU.coinV=S.coins;const gap=S.coins-JU.coinV;JU.coinV=Math.abs(gap)<1?S.coins:JU.coinV+gap*Math.min(1,dt*7)+Math.sign(gap)*.5;
+  return dt}
+function juiceDraw(dt){if(JU.fade>0){ctx.save();ctx.globalAlpha=Math.min(.9,JU.fade/.32*.9);ctx.fillStyle='#120d0a';ctx.fillRect(0,0,VW*T,VH*T);ctx.restore();JU.fade-=dt}}
+function juiceFly(dt){for(const f of JU.fl){f.t+=dt;if(f.t<0)continue;const q=Math.min(1,f.t/f.dur),e=q*q*(3-2*q),x=f.x+(f.tx-f.x)*e,y=f.y+(f.ty-f.y)*e-Math.sin(q*Math.PI)*70,sc=1-q*.35;
+    ctx.save();ctx.globalAlpha=q>.85?(1-q)/.15:1;if(f.coin){hudCoin(x,y)}else{ctx.translate(x,y);ctx.scale(sc,sc);try{itemIcon(f.k,0,0)}catch(e){f.done=1}}ctx.restore();
+    if(q>=1&&!f.done){f.done=1;if(f.coin)JU.bumpC=.18;else JU.bumpB=.18}}
+  JU.fl=JU.fl.filter(f=>!f.done);
+  for(const [b,p] of [['bumpB','bag'],['bumpC','coin']])if(JU[b]>0&&HUDP[p]){const q=JU[b]/.18;ctx.save();ctx.globalAlpha=q*.9;ctx.strokeStyle='#fff6c8';ctx.lineWidth=3;ctx.beginPath();ctx.arc(HUDP[p][0],HUDP[p][1],12+(1-q)*14,0,7);ctx.stroke();ctx.restore();JU[b]-=dt}}
+setTimeout(()=>{
+  const _hud=hud;hud=function(){const dt=juiceTick();juiceDraw(dt);_hud.apply(this,arguments);juiceFly(dt)};
+  for(const k of Object.keys(SFX)){const f=SFX[k];SFX[k]=function(){PV=.94+Math.random()*.12;try{return f.apply(this,arguments)}finally{PV=1}}}
+  const _up=update;update=function(dt){const wf=P.wf,mv=P.moving;_up(dt);
+    if(S&&playing&&P.moving&&mv&&P.wf!==wf&&P.wf%2===0&&!S.riding&&!['home','shop','gh'].includes(S.scene)){const col=S.scene==='mine'?'#9a8f84':S.scene==='beach'?'#f3e2b8':S.scene==='snow'||curSeason()===3?'#ffffff':'#e8dcc0';
+      for(let i=0;i<2;i++)parts.push({x:S.x+(i?8:-8),y:S.y-2,vx:(i?14:-14),vy:-12,life:.45,col,kind:'puff'})}};
+},0);
 $('bMenu').onclick=toMenu;
 const pk=(x,y)=>x+','+y;
 const plot=(x,y)=>S.plots[pk(x,y)];
@@ -882,7 +910,7 @@ function floatText(x,y,t,col='#fff'){floats.push({x,y,t,col,life:1.4})}
 // ---------- audio ----------
 let AC=null,musicOn=true,musicTimer=null,master=null;
 function audio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);startMusic()}catch(e){AC=null}}
-function tone(f,d,type='square',v=.08,slide=0,when=0){if(!AC)return;const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
+function tone(f,d,type='square',v=.08,slide=0,when=0){if(!AC)return;const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;f*=PV;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
 function noise(d,v=.06,fq=1200){if(!AC)return;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=fq;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);s.connect(f);f.connect(g);g.connect(master);s.start()}
 const SFX={
   till:()=>{tone(110,.15,'triangle',.18,.5);noise(.12,.08,600)},
@@ -2215,14 +2243,14 @@ function update(dt){if(!S||!playing)return;
     const run=runHeld||runToggle,sp=(S.riding?(run?470:360):run?295:168)*(dx&&dy?.7071:1);if(run&&Math.random()<dt*14)parts.push({x:S.x-dx*10,y:S.y-2,vx:-dx*30,vy:-30,life:.35,col:'#d9c7a888',kind:'sq'});const nx=S.x+dx*sp*dt;if(!hit(nx,S.y))S.x=nx;else if(!dy)cornerSlide(dx,0,sp*dt);const ny=S.y+dy*sp*dt;if(!hit(S.x,ny))S.y=ny;else if(!dx)cornerSlide(0,dy,sp*dt);
     P.wt+=dt;if(P.wt>(S.riding?(run?.07:.09):run?.065:.1)){P.wt=0;P.wf=(P.wf+1)%4}
     if(S.scene==='home'&&S.y>RH*T+6)exitHome();else if(S.scene==='farm'){if(dy<0&&S.y<5*T+16&&S.x>3.85*T&&S.x<5.15*T)enterHome();else if(S.x>MW*T-16)enterWoods()}else if(SC[S.scene])SC[S.scene].edge(dx,dy)}else P.wf=0;
-  parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt;p.life-=dt});floats.forEach(f=>{f.y-=28*dt;f.life-=dt});
+  parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.kind==='puff'?-40:380)*dt;p.life-=dt});floats.forEach(f=>{f.y-=28*dt;f.life-=dt});
   for(let i=parts.length;i--;)if(parts[i].life<=0)parts.splice(i,1);for(let i=floats.length;i--;)if(floats[i].life<=0)floats.splice(i,1)}
 function hit(x,y){for(const[ox,oy]of[[-12,-10],[12,-10],[-12,2],[12,2]]){if((S.scene==='home'?homeSolid:S.scene==='farm'?solid:SC[S.scene].solid)(Math.floor((x+ox)/T),Math.floor((y+oy)/T)))return true}return false}
 
 function draw(t){if(!cv.width)return;if(!ground)buildGround();const sc=cv.width/(VW*T);ctx.setTransform(sc,0,0,sc,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   if(S&&S.scene==='home'){drawHome(t);drawFx();ctx.restore();if(playing)hud();drawFade();return}
   const px=S?S.x:13*T,py=S?S.y:9*T;const wd=S&&SC[S.scene],mw=wd?wd.w:MW,mh=wd?wd.h:MH;const camX=mw*T<VW*T?(mw*T-VW*T)/2:Math.max(0,Math.min(mw*T-VW*T,px-VW*T/2)),camY=mh*T<VH*T?(mh*T-VH*T)/2:Math.max(0,Math.min(mh*T-VH*T,py-40-VH*T/2));
-  ctx.save();ctx.translate(-Math.round(camX),-Math.round(camY));
+  ctx.save();ctx.translate(-Math.round(camX),-Math.round(camY));CAMXY[0]=camX;CAMXY[1]=camY;
   if(wd)wd.draw(t);else{
   ctx.drawImage(ground,0,0,MW*T,MH*T);pondAnim(t);
   if(S)for(let y=2;y<=3;y++)for(let x=11;x<=16;x++){const g=(S.garden||{})[pk(x,y)];if(curSeason()===3&&!g)art('snowsoil',x*T+24,y*T+48.5,.5);else spr(g&&g.w?'wet':'tilled',x*T+24,y*T+48.5,.5)}
@@ -2249,7 +2277,7 @@ function draw(t){if(!cv.width)return;if(!ground)buildGround();const sc=cv.width/
   drawFade();
 }
 function drawFx(){
-  parts.forEach(p=>{ctx.globalAlpha=Math.min(1,p.life*2);if(p.kind==='heart')heart(p.x,p.y,4,p.col);else{ctx.fillStyle=p.col;ctx.fillRect(p.x-2,p.y-2,p.kind==='drop'?3:5,p.kind==='drop'?6:5)}});ctx.globalAlpha=1;
+  parts.forEach(p=>{ctx.globalAlpha=Math.min(1,p.life*2);if(p.kind==='heart')heart(p.x,p.y,4,p.col);else if(p.kind==='puff'){ctx.globalAlpha=Math.min(1,p.life*2.2)*.55;E(p.x,p.y,3+(.45-p.life)*14,2+(.45-p.life)*8,p.col)}else{ctx.fillStyle=p.col;ctx.fillRect(p.x-2,p.y-2,p.kind==='drop'?3:5,p.kind==='drop'?6:5)}});ctx.globalAlpha=1;
   ctx.font='20px "Jersey 10",sans-serif';ctx.textAlign='center';floats.forEach(f=>{ctx.globalAlpha=Math.min(1,f.life);ctx.fillStyle='#3b2414';ctx.fillText(f.t,f.x+1.5,f.y+1.5);ctx.fillStyle=f.col;ctx.fillText(f.t,f.x,f.y)});ctx.globalAlpha=1;
 }
 function drawFade(){drawCut();if(COOK)drawCook();
@@ -2259,7 +2287,7 @@ function drawFade(){drawCut();if(COOK)drawCook();
 function drawPlayer(){if(HUG){drawHug();return}if(S.riding&&CH.horse&&!P.anim){drawRider();return}let sh,row,col;const a=P.anim;if(a){sh=a.sheet;const f=Math.min(a.n-1,Math.floor(a.t*a.fps));if(a.n===8){row=f>>2;col=f%4}else{row=a.row;col=f}}else{sh='walk';row=S.dir;col=P.moving?P.wf:0}
   if(S.wear&&M['o_'+S.wear+'_'+sh])sh='o_'+S.wear+'_'+sh;
   const m=M[sh],s=.5;ctx.fillStyle='#00000035';ctx.beginPath();ctx.ellipse(S.x,S.y-2,18,6,0,0,7);ctx.fill();
-  ctx.drawImage(IM[sh],col*m.fw,row*m.fh,m.fw,m.fh,S.x-m.ax*s,S.y-m.ay*s,m.fw*s,m.fh*s)}
+  const br=(!a&&!P.moving)?1+.013*Math.sin(performance.now()/1000*2.6):1;ctx.drawImage(IM[sh],col*m.fw,row*m.fh,m.fw,m.fh,S.x-m.ax*s,S.y-m.ay*s*br,m.fw*s,m.fh*s*br)}
 const SKY=[[0,40,52,112,.4],[360,40,52,112,.4],[450,255,160,120,.2],[570,255,225,190,0],[960,255,205,150,0],[1080,255,130,60,.2],[1170,64,52,112,.42],[1290,14,20,66,.64],[1440,10,14,52,.7]];
 function skyLight(tm){let i=1;while(i<SKY.length-1&&tm>SKY[i][0])i++;const A=SKY[i-1],B=SKY[i],f=Math.max(0,Math.min(1,(tm-A[0])/(B[0]-A[0]))),m=j=>A[j]+(B[j]-A[j])*f;return[[1,2,3].map(j=>Math.round(m(j))).join(','),m(4)]}
 function panel(x,y,w,h){ctx.fillStyle='#fff4dcee';ctx.strokeStyle='#5e3a1a';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x,y,w,h,10);ctx.fill();ctx.stroke()}
@@ -2856,10 +2884,10 @@ function hud2(scene){const W=VW*T,H=VH*T,F='"Jersey 10",sans-serif',nar=VW<14;ct
   [[S.hp,'x_heart','#ff7a98','#d63e62'],[S.sta,'x_sparkle',S.sta<=20?'#ffb35a':'#7ed46a',S.sta<=20?'#d9781e':'#3f9a35']].forEach(([v,ic,a,b],i)=>{const y=(nar?70:72)+i*14;art(ic,25,y,i?.34:.4,.5,.5);hudBar(38,y,cw-48,v,a,b)});
   // pouch card: coins, item count and the four biggest stacks (tap to open)
   const its=ITEMS.filter(k=>S.pouch[k]>0).sort((a,b)=>S.pouch[b]-S.pouch[a]),show=its.slice(0,nar?2:4),pn=its.reduce((a,k)=>a+S.pouch[k],0),lab=nar?'':(pn?pn+' in pouch':'Pouch empty');
-  ctx.font='15px '+F;const lw=lab?ctx.measureText(lab).width:0;ctx.font='21px '+F;const cwid=ctx.measureText(String(S.coins)).width;
+  ctx.font='15px '+F;const lw=lab?ctx.measureText(lab).width:0;ctx.font='21px '+F;const cwid=ctx.measureText(String(coinShow())).width;
   const pw=Math.ceil(Math.max(22+show.length*(nar?50:54),40+lw+(lw?16:0)+22+cwid+18)),px=W-pw-8,ph=show.length?94:52;woodCard(px,8,pw,ph);
-  hudBag(px+24,30);if(lab){ctx.font='15px '+F;ctx.fillStyle='#7a5a3a';ctx.fillText(lab,px+40,31)}
-  hudCoin(px+pw-18-cwid-12,30);ctx.font='21px '+F;ctx.fillStyle='#3b2414';ctx.textAlign='right';ctx.fillText(S.coins,px+pw-16,31);ctx.textAlign='left';
+  hudBag(px+24,30);HUDP.bag=[px+24,30];HUDP.coin=[px+pw-18-cwid-12,30];if(lab){ctx.font='15px '+F;ctx.fillStyle='#7a5a3a';ctx.fillText(lab,px+40,31)}
+  hudCoin(px+pw-18-cwid-12,30);ctx.font='21px '+F;ctx.fillStyle='#3b2414';ctx.textAlign='right';ctx.fillText(coinShow(),px+pw-16,31);ctx.textAlign='left';
   if(show.length){R(px+12,47,pw-24,2,'#e2c79a');show.forEach((k,i)=>{const x=px+16+i*(nar?50:54);itemIcon(k,x+12,72);ctx.font='17px '+F;ctx.fillStyle='#3b2414';ctx.fillText('×'+S.pouch[k],x+24,80)})}
   // seed bar (same slots and tap targets as before)
   if(scene==='farm'){const b=barInfo();if(!b.vis.length){woodCard(W/2-124,H-54,248,44,12);ctx.font='19px '+F;ctx.fillStyle='#7a5a3a';ctx.textAlign='center';ctx.fillText('No seeds. Visit Hazel in town!',W/2,H-32);ctx.textAlign='left'}
