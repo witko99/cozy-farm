@@ -241,7 +241,7 @@ function art(k,x,y,s=.5,ax=.5,ay=1,c=ctx){const r=A[seasK(k)];if(!r)return;const
 const SWAY=new Set(['pine','oak','palm','bush','bush_pick','fern','hearttree','b5_feeder']),swayK=k=>SWAY.has(k)||k.startsWith('tree_')||k.startsWith('or_')&&!k.endsWith('_0');
 function swayAmt(x){const t=performance.now()/1000,w=S.weather,m=w==='storm'?3.2:w==='wind'?2.6:w==='rain'?1.4:1;return(Math.sin(t*1.1+x*.013)*.018+Math.sin(t*2.3+x*.031)*.007)*m}
 function gt(c,k,x,y,w=T,h=T){const r=A[seasK(k)];c.drawImage(AP(r),r[0]+1,r[1]+1,r[2]-2,r[3]-2,x*T,y*T,w,h)}
-const GAMEVER='13.9.1',BUILT='Dec 13, 9:30 AM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
+const GAMEVER='13.9.2',BUILT='Dec 13, 9:45 AM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
 const CH=ART.chars||{};
 function chr(key,row,col,x,y){const r=A['ch_'+key],c=CH[key];ctx.drawImage(AP(r),r[0]+col*c.fw,r[1]+row*c.fh,c.fw,c.fh,x-c.ax*.5,y-c.ay*.5,c.fw*.5,c.fh*.5)}
 function meadowVar(c,w,h,seed){const se=curSeason();let z=seed|0||1;const R=()=>(z=(z*16807)%2147483647)/2147483647;
@@ -1227,6 +1227,8 @@ function skyIconKey(w){if(!S)return null;const t=S.time,clear=w==='sun',cl=w==='
 const _wi139=weatherIcon;weatherIcon=function(w,x,y){const k=skyIconKey(w);if(k&&A[k]){art(k,x,y,.46,.5,.5);return}return _wi139.apply(this,arguments)};
 // ---- 13.9.1 slower days (Jessica: days went by too fast) ----
 const CLOCK_RATE=1.8;  // game minutes per real second (was 4.5): 6 am to midnight = 1080 game minutes = 10 real minutes (Shawn)
+// ---- 13.9.2: seed packets from Shawn (the old sick-week penalty wiped her field) ----
+const _bg1392=begin;begin=function(s){const fresh=!(s&&s.intro);_bg1392.apply(this,arguments);try{if(fresh&&S)S.g1392=1;if(S&&!S.g1392&&S.day>1){S.g1392=1;const se=curSeason(),ks=ORDER.filter(k=>inSeason(k,se));ks.forEach(k=>S.seeds[k]=(S.seeds[k]||0)+8);if(ks.length){say('Shawn','"Hunnybuns, I am so sorry the garden withered while you were sick. I left you a pile of seed packets ('+ks.map(k=>CROPS[k].name.toLowerCase()).join(', ')+', eight of each) so we can replant it together. Love you, gorgeous."');save()}}}catch(e){}};
 $('bMenu').onclick=toMenu;
 const pk=(x,y)=>x+','+y;
 const plot=(x,y)=>S.plots[pk(x,y)];
@@ -1393,7 +1395,7 @@ function tire(n){if(!S)return;S.sta=Math.max(0,S.sta-n);if(S.sta<=0)setTimeout(p
 function rest(n){S.sta=Math.min(100,S.sta+n)}
 function passOut(msg){if(!S||!playing||fading)return;P.anim=null;held.clear();fading=1;fadeT=0;fadeMsg=typeof msg==='string'?msg:'You are too tired, Shawn carries you home to rest.';SFX.nope();
   fadeFn=()=>{S.hp=Math.max(0,S.hp-25);S.sta=70;S.wake='tired';MINE=null;
-    if(S.hp<=0){S.wake='sick';for(const k in S.plots)delete S.plots[k];S.ranch.fed=true;S.day+=6;S.hp=100;S.sta=100}
+    if(S.hp<=0){S.wake='sick';for(const k in S.plots)S.plots[k].w=true;S.ranch.fed=true;S.hp=100;S.sta=100}
     newDay();save()}}
 /* ---- flower garden beside the house ---- */
 const fstage=g=>g.g>=FLOWERS[g.f].d?2:g.g>=Math.ceil(FLOWERS[g.f].d/2)?1:0;
@@ -1605,7 +1607,7 @@ const KITS=[{x:19.5*T,y:5.5*T,c:'#f2a65a',d:'#d9822b',n:'Marmalade'},{x:22.5*T,y
 function kitUpdate(dt){KITS.forEach(k=>{k.pet=Math.max(0,k.pet-dt);if(k.pet>0)return;const dx=k.tx-k.x,dy=k.ty-k.y,d=Math.hypot(dx,dy);k.sit=d<3;
   if(d<3){k.wait-=dt;if(k.wait<=0){k.tx=(CLEAR[0]+.5+Math.random()*(CLEAR[2]-CLEAR[0]))*T;k.ty=(CLEAR[1]+.6+Math.random()*(CLEAR[3]-CLEAR[1]))*T;if(wsolid(Math.floor(k.tx/T),Math.floor(k.ty/T))){k.tx=k.x;k.ty=k.y}k.wait=1.5+Math.random()*3}}
   else{const sp=40*dt;k.x+=dx/d*sp;k.y+=dy/d*sp;if(Math.abs(dx)>1)k.f=dx>0?1:-1}})}
-function kitty(k,t){const mv=Math.hypot(k.tx-k.x,k.ty-k.y)>3,c=k.coat||0,w=mv&&Math.floor(t*7)%2?'_w':'';E(k.x,k.y-1,14,5,'#00000030');if(!mv&&k.sit&&A['cat'+c+'_sit'])art('cat'+c+'_sit',k.x,k.y+2,.5);else artf('cat'+c+w,k.x,k.y+2,k.f)}
+function kitty(k,t){const mv=Math.hypot(k.tx-k.x,k.ty-k.y)>3,c=k.coat||0,w=mv&&Math.floor(t*7)%2?'_w':'';E(k.x,k.y-1,14,5,'#00000030');if(!mv&&k.sit&&A['cat'+c+'_sit'])artf('cat'+c+'_sit',k.x,k.y+2,k.f);else artf('cat'+c+w,k.x,k.y+2,k.f)}
 function drawBerryBush(x,y,ready){E(x+24,y+42,20,6,'#00000030');art(curSeason()===3?'bush_wi':ready?'bush':'bush_pick',x+24,y+46,.5)}
 function drawItem(k,x,y,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);if(A['i_'+k]){art('i_'+k,0,1,.5,.5,.5);ctx.restore();return}if(drawItem2(k)){ctx.restore();return}
   if(A[k])art(k,0,11,.5);
@@ -2495,7 +2497,7 @@ const NAMES=['Biscuit','Clover','Daisy','Peanut','Maple','Mochi','Pudding','Hone
 const randName=()=>NAMES[Math.floor(Math.random()*NAMES.length)];
 function artf(k,x,y,f,sc=.5){const r=A[k];if(!r)return;if(f<0){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(AP(r),r[0],r[1],r[2],r[3],-r[2]*sc/2,-r[3]*sc,r[2]*sc,r[3]*sc);ctx.restore()}else ctx.drawImage(AP(r),r[0],r[1],r[2],r[3],x-r[2]*sc/2,y-r[3]*sc,r[2]*sc,r[3]*sc)}
 function drawAnimal(k,x,y,f,t,a){const mv=a&&Math.hypot(a.tx-a.x,a.ty-a.y)>3&&!(a.hold>0),w=mv&&Math.floor(t*6)%2?'_w':'';
-  if(k==='dog'){const c=a.coat||0;E(x,y-1,14,4,'#00000030');if(!mv&&a.sit&&A['dog'+c+'_sit'])art('dog'+c+'_sit',x,y+2,.5);else artf('dog'+c+w,x,y+2,f);return}
+  if(k==='dog'){const c=a.coat||0;E(x,y-1,14,4,'#00000030');if(!mv&&a.sit&&A['dog'+c+'_sit'])artf('dog'+c+'_sit',x,y+2,f);else artf('dog'+c+w,x,y+2,f);return}
   if(a&&a.s&&a.s.baby>0){E(x,y-1,6,2.5,'#00000030');artf('chick',x,y+2-(mv?Math.abs(Math.sin(t*11))*2.5:0),f);return}
   E(x,y-1,k==='cow'?26:k==='sheep'?19:10,k==='chicken'?3:5,'#00000030');artf(k+w,x,y+2,f,k==='sheep'&&a&&a.s&&!a.s.ready?.43:.5)}
 
@@ -2507,7 +2509,7 @@ function syncPets(){PETS=S.pets.map((s,i)=>{const old=PETS.find(p=>p.s===s);if(o
 function petUpdate(dt){if(S.scene!==lastScene){lastScene=S.scene;trail=[];PETS.forEach((p,i)=>{p.x=S.x-(i+1)*14*(S.dir===2?1:-1);p.y=S.y+2;p.tx=p.x;p.ty=p.y})}
   const l=trail[trail.length-1];if(!l||Math.hypot(l[0]-S.x,l[1]-S.y)>5){trail.push([S.x,S.y]);if(trail.length>80)trail.shift()}
   PETS.forEach((p,i)=>{p.pet=Math.max(0,p.pet-dt);const tp=trail[Math.max(0,trail.length-1-(i+1)*7)]||[S.x,S.y];const near=Math.hypot(S.x-p.x,S.y-p.y)<(i+1)*30+6;
-    if(!near){p.tx=tp[0];p.ty=tp[1]}else{p.tx=p.x;p.ty=p.y}const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);if(d>2){const sp=Math.min(d,(d>90?460:300)*dt);p.x+=dx/d*sp;p.y+=dy/d*sp;if(Math.abs(dx)>.5)p.f=dx>0?1:-1}p.idle=d>2?0:(p.idle||0)+dt;p.mvt=d>2?.35:Math.max(0,(p.mvt||0)-dt);p.sit=p.idle>1.2})}
+    if(!near){p.tx=tp[0];p.ty=tp[1]}else{p.tx=p.x;p.ty=p.y}const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);if(d>2){const sp=Math.min(d,(d>90?460:300)*dt);p.x+=dx/d*sp;p.y+=dy/d*sp;if(Math.abs(dx)>.5)p.f=dx>0?1:-1}p.idle=d>2?0:(p.idle||0)+dt;if(p.idle>.6&&!(p.pet>0)&&Math.abs(S.x-p.x)>8)p.f=S.x<p.x?-1:1;p.mvt=d>2?.35:Math.max(0,(p.mvt||0)-dt);p.sit=p.idle>1.2})}
 function petEnts(ents){const t=performance.now()/1000;PETS.forEach(p=>ents.push([p.y,()=>{const q=p.mvt>0?Object.assign(Object.create(p),{tx:p.x+(p.f||1)*10,ty:p.y,sit:false}):p;if(p.k==='cat')kitty(q,t);else drawAnimal('dog',p.x,p.y,p.f,t,q)}]))}
 function petPet(p){p.pet=2;p.f=S.x<p.x?-1:1;const s=p.s;burst(p.x,p.y-24,'#ff7aa8',6,'heart');
   if(s.day!==S.day){s.day=S.day;s.aff=Math.min(10,(s.aff||0)+1)}
@@ -2642,7 +2644,7 @@ function openCalendar(off=0){if(!S)return;calView=off;let base=S.day-(dateOf(S.d
   $('calPrev').onclick=()=>openCalendar(Math.max(0,calView-1));$('calNext').onclick=()=>openCalendar(calView+1)}
 function morningNews(){const msgs=[];const se=curSeason();
   if(S.wake==='tired')msgs.push(['Shawn','"You pushed yourself too hard, Hunnybuns, so I carried you to bed. Please rest when you get tired, okay? I love you too much to watch you wear yourself out."']);
-  if(S.wake==='sick'){msgs.push(['','Jessi-Cat was sick in bed for a whole week. Shawn looked after her and fed the animals every day, but the crops in the field withered away.']);msgs.push(['Shawn','"There\'s my gorgeous girl, back on her feet. You scared me, Hunnybuns. No more working yourself sick. Promise?"'])}
+  if(S.wake==='sick'){msgs.push(['','Jessi-Cat spent a day sick in bed. Shawn looked after her, fed the animals and watered the crops for her.']);msgs.push(['Shawn','"There\'s my gorgeous girl, back on her feet. You scared me, Hunnybuns. No more working yourself sick. Promise?"'])}
   S.wake=null;{const R2=S.ranch;if(R2.hatched){msgs.push(['','Peep peep! The egg in the hatching box hatched overnight. Say hello to '+R2.hatched+', the new chick. She will be all grown up in three days.']);R2.hatched=null}if(R2.note==='hungry')msgs.push(['','The animals went hungry yesterday, so there are no eggs, milk or wool this morning. Fill the trough with feed every day to keep them happy.']);if(R2.note==='messy')msgs.push(['','The pasture got too messy and the animals are sulking. Scoop up after them (it makes good fertilizer!) and they will be back to normal tomorrow.']);R2.note=null}if(S.withered){msgs.push(['','The season has changed, and '+S.withered+' crop'+(S.withered>1?'s':'')+' that could not take the new weather withered in the field.']);S.withered=0}if(S.wiltedF){msgs.push(['','The new season arrived, and last season\'s flowers in the garden have finished blooming. The beds are ready for new seeds from Rosa.']);S.wiltedF=0}
   if(dateOf(S.day)===1&&monthOf(S.day)%3===0&&S.day>1){const cr=ORDER.filter(k=>inSeason(k,se)).map(k=>CROPS[k].name.toLowerCase());msgs.push(['',['Spring has sprung!','Summer is here!','Fall has arrived! The leaves are turning.','Winter has come, and snow covers the farm.'][se]+(cr.length?' Good for planting now: '+cr.join(', ')+'.':' The fields rest under the snow, but the mine, the beach and the animals still need Jessi-Cat.')])}
   else if(dateOf(S.day)===1&&S.day>1)msgs.push(['','A new month begins: '+MONTHS[monthOf(S.day)]+'.']);
