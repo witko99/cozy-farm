@@ -216,9 +216,13 @@ const M=ASSETS.meta, F=M.farm, A=ART.meta, SK=['sp','su','fa','wi'];
 const SEAS_ART=new Set(['oak','pine','bush','bush_pick','fern','d_stone','mossrock','boulder','d_stump','d_log','d_weeds','d_twigs','d_branch','t_path','oak_cut','pine_cut','t_cobble','planter','hollowlog','shroomring','palm','fountain','bench','b4_well','lamp','b4_arch','b5_hive','b5_feeder','mailbox','or_apple_1','or_peach_1','or_cherry_1','or_orange_1']);
 const INDOOR_SC=new Set(['gh','home','shop','mine']);
 function seasK(k){if(!SEAS_ART.has(k)||!S||INDOOR_SC.has(S.scene))return k;const k2=k+'_'+SK[curSeason()];return A[k2]?k2:k}
-function art(k,x,y,s=.5,ax=.5,ay=1,c=ctx){const r=A[seasK(k)];if(!r)return;c.drawImage(AP(r),r[0],r[1],r[2],r[3],x-r[2]*s*ax,y-r[3]*s*ay,r[2]*s,r[3]*s)}
+function art(k,x,y,s=.5,ax=.5,ay=1,c=ctx){const r=A[seasK(k)];if(!r)return;const X=x-r[2]*s*ax,Y=y-r[3]*s*ay,w=r[2]*s,h=r[3]*s;
+  if(c===ctx&&swayK(k)&&S&&!INDOOR_SC.has(S.scene)){const B=Y+h,sk=swayAmt(x);c.save();c.translate(x,B);c.transform(1,0,sk,1,0,0);c.drawImage(AP(r),r[0],r[1],r[2],r[3],X-x,Y-B,w,h);c.restore();return}
+  c.drawImage(AP(r),r[0],r[1],r[2],r[3],X,Y,w,h)}
+const SWAY=new Set(['pine','oak','palm','bush','bush_pick','fern','hearttree','b5_feeder']),swayK=k=>SWAY.has(k)||k.startsWith('tree_')||k.startsWith('or_')&&!k.endsWith('_0');
+function swayAmt(x){const t=performance.now()/1000,w=S.weather,m=w==='storm'?3.2:w==='wind'?2.6:w==='rain'?1.4:1;return(Math.sin(t*1.1+x*.013)*.018+Math.sin(t*2.3+x*.031)*.007)*m}
 function gt(c,k,x,y,w=T,h=T){const r=A[seasK(k)];c.drawImage(AP(r),r[0],r[1],r[2],r[3],x*T,y*T,w,h)}
-const GAMEVER='11.7',BUILT='Dec 12, 8:33 PM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
+const GAMEVER='12.0',BUILT='Dec 12, 9:04 PM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
 const CH=ART.chars||{};
 function chr(key,row,col,x,y){const r=A['ch_'+key],c=CH[key];ctx.drawImage(AP(r),r[0]+col*c.fw,r[1]+row*c.fh,c.fw,c.fh,x-c.ax*.5,y-c.ay*.5,c.fw*.5,c.fh*.5)}
 function grassTile(c,x,y){const r=A['grass_'+SK[curSeason()]];c.drawImage(AP(r),r[0],r[1],r[2],r[3],x,y,T,T)}
@@ -898,6 +902,44 @@ function beachDecor(ents,t){if(!A.p10_drift)return;BDECO.forEach(([k,x,y])=>{if(
 function mineGlow(x,y,t){ctx.save();ctx.globalCompositeOperation='lighter';E(x,y-14,26+Math.sin(t*2+x)*3,18,'rgba(90,150,255,.16)');ctx.restore();art('p10_crystal',x,y,.5)}
 function burrowDecor(ents,t){if(!A.p10_roots)return;for(let y=2;y<BRH-1;y++)for(let x=1;x<BRW-1;x++){if(brmap[y][x]!==0)continue;const h=(x*37+y*23)%61;const k=h===0?'p10_roots':h===19?'p10_shroom':h===40?'p10_acorn':null;if(!k)continue;
   ents.push([y*T+6,()=>{if(k==='p10_shroom'){ctx.save();ctx.globalCompositeOperation='lighter';E(x*T+24,y*T+30,22+Math.sin(t*1.7+x)*3,14,'rgba(190,120,255,.14)');ctx.restore()}art(k,x*T+24,y*T+40,.5)}])}}
+// ---------- 12.0 living world: light pools at night ----------
+let LCV=null;const LITC={};
+function sceneLights(){const sc=S.scene;if(LITC[sc])return LITC[sc];const L=[];
+  if(sc==='farm'){L.push([4.5*T-34,5*T-34,70,.7,1],[4.5*T+34,5*T-34,70,.7,1],[4.5*T,5*T-4,60,.55,1])}
+  else if(sc==='town'){for(let y=0;y<TH;y++)for(let x=0;x<TW;x++)if(tmap[y][x]===25)L.push([x*T+24,y*T-20,115,.88,1]);BLD.forEach(b=>L.push([(b.x+2.5)*T,(b.y+b.h)*T-26,80,.6,1]))}
+  else if(sc==='forest'){for(let y=0;y<FH;y++)for(let x=0;x<FW;x++)if(fmap[y][x]===46)L.push([x*T+24,y*T+20,95,.8,1])}
+  return LITC[sc]=L}
+function nightLayer(col,a,cx,cy){const W=VW*T,H=VH*T;if(a<.12||!S||S.scene==='home'||S.scene==='shop'){ctx.fillStyle=`rgba(${col},${a})`;ctx.fillRect(0,0,W,H);return}
+  if(!LCV){LCV=document.createElement('canvas')}if(LCV.width!==W||LCV.height!==H){LCV.width=W;LCV.height=H}const l=LCV.getContext('2d');l.globalCompositeOperation='source-over';l.clearRect(0,0,W,H);l.fillStyle=`rgba(${col},${a})`;l.fillRect(0,0,W,H);
+  l.globalCompositeOperation='destination-out';const f=Math.min(1,(a-.12)/.3),pools=[[S.x,S.y-36,96,.42,0]].concat(sceneLights()),warm=[];
+  for(const[x,y,r,st,wm]of pools){const sx=x-cx,sy=y-cy;if(sx<-r||sy<-r||sx>W+r||sy>H+r)continue;const fl=wm?1+Math.sin(performance.now()/180+x)*.03:1,g=l.createRadialGradient(sx,sy,0,sx,sy,r*fl);g.addColorStop(0,`rgba(0,0,0,${st*f})`);g.addColorStop(.55,`rgba(0,0,0,${st*f*.55})`);g.addColorStop(1,'rgba(0,0,0,0)');l.fillStyle=g;l.fillRect(sx-r*1.1,sy-r*1.1,r*2.2,r*2.2);if(wm)warm.push([sx,sy,r])}
+  ctx.drawImage(LCV,0,0,W,H);ctx.save();ctx.globalCompositeOperation='lighter';for(const[sx,sy,r]of warm){const g=ctx.createRadialGradient(sx,sy,0,sx,sy,r*.8);g.addColorStop(0,`rgba(255,180,90,${.16*f})`);g.addColorStop(1,'rgba(255,180,90,0)');ctx.fillStyle=g;ctx.fillRect(sx-r,sy-r,2*r,2*r)}ctx.restore()}
+// warm golden hour before sunset (soft-light grade, outdoors only)
+function goldenHour(tm){if(!S||S.scene==='mine'||S.scene==='home'||S.scene==='shop'||INDOOR_SC.has(S.scene))return;const f=Math.max(0,1-Math.abs(tm-1070)/120);if(f<=0||S.rain)return;ctx.save();ctx.globalCompositeOperation='soft-light';ctx.fillStyle=`rgba(255,150,70,${(.8*f).toFixed(3)})`;ctx.fillRect(0,0,VW*T,VH*T);ctx.restore()}
+// ---------- 12.0 living world: ambient sound beds ----------
+const AMB={on:0,nb:null,loops:{},next:{bird:0,crick:0,owl:0,drip:0}};
+function ambLoop(k,type,fq,q){if(AMB.loops[k])return AMB.loops[k];const src=AC.createBufferSource();src.buffer=AMB.nb;src.loop=true;src.playbackRate.value=k==='wave'?.5:1;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=fq;fl.Q.value=q||.7;const g=AC.createGain();g.gain.value=0;src.connect(fl);fl.connect(g);g.connect(master);src.start();return AMB.loops[k]={g,fl}}
+function ambSet(k,v,tc=.8){const L=AMB.loops[k];if(L)L.g.gain.setTargetAtTime(v,AC.currentTime,tc)}
+function chirp(when,v){const n=2+(Math.random()*3|0),f0=2600+Math.random()*1800;for(let i=0;i<n;i++){const t=AC.currentTime+when+i*(.07+Math.random()*.05),o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f0*(1+Math.random()*.15),t);o.frequency.exponentialRampToValueAtTime(f0*(.75+Math.random()*.6),t+.06);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.07);o.connect(g);g.connect(master);o.start(t);o.stop(t+.09)}}
+function blip(f,f2,d,v,type='sine',when=0){const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.04,d/3));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
+function ambTick(){if(!AC||AC.state!=='running'||typeof S==='undefined'||!S||!playing)return;
+  if(!AMB.nb){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);let br=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;br=(br+.02*w)/1.02;d[i]=w*.5+br*3}AMB.nb=b;
+    ambLoop('stream','bandpass',900,.6);ambLoop('wave','lowpass',520);ambLoop('wind','bandpass',380,.5);ambLoop('rain','highpass',1800)}
+  const sc=S.scene,out=!INDOOR_SC.has(sc)&&sc!=='home'&&sc!=='shop',tm=S.time,night=tm>=1140||tm<330,se=curSeason(),w=S.weather||'sun',now=AC.currentTime;
+  // stream babble near the woods stream
+  let sv=0;if(sc==='woods'){const d=Math.abs(S.x-15*T);sv=Math.max(0,1-d/(6*T))*.05}ambSet('stream',sv);
+  // waves at the beach, slow swell
+  ambSet('wave',sc==='beach'?.05+.035*Math.sin(now*.85):0,.5);
+  // winter wind and windy days outdoors
+  ambSet('wind',out&&(w==='wind'||se===3)?(w==='wind'?.05:.022)*(1+.4*Math.sin(now*.31)):0,1.2);
+  ambSet('rain',(w==='rain'||w==='storm')&&sc!=='mine'?(out?.045:.015):0,1);
+  if(!out){if(sc==='mine'&&now>AMB.next.drip){AMB.next.drip=now+2+Math.random()*4;const f=900+Math.random()*700;blip(f,f*1.6,.12,.03);blip(f*1.02,f*1.6,.12,.012,'sine',.22)}return}
+  if(w==='rain'||w==='storm')return;
+  if(!night&&se!==3&&now>AMB.next.bird){AMB.next.bird=now+(se===1?2.5:3.5)+Math.random()*5;chirp(0,.012+Math.random()*.014)}
+  if(!night&&se===3&&now>AMB.next.bird){AMB.next.bird=now+9+Math.random()*10;chirp(0,.008)}
+  if(night&&se!==3&&se!==0&&now>AMB.next.crick){AMB.next.crick=now+.55+Math.random()*.7;for(let i=0;i<3;i++)blip(4300,4250,.035,.0045,'sine',i*.055)}
+  if(night&&now>AMB.next.owl){AMB.next.owl=now+22+Math.random()*25;if(AMB.next.owl>0&&Math.random()<.8){blip(390,350,.32,.018,'sine',0);blip(370,330,.45,.016,'sine',.42)}}}
+setInterval(ambTick,250);
 $('bMenu').onclick=toMenu;
 const pk=(x,y)=>x+','+y;
 const plot=(x,y)=>S.plots[pk(x,y)];
@@ -2236,7 +2278,7 @@ const bdayToday=()=>Object.keys(BDAY).find(k=>BDAY[k][0]===monthOf(S.day)&&BDAY[
 function seasonTint(c,w,h){const se=curSeason();if(se<2)return;let q=w*31+h*17;const r=()=>(q=(q*16807)%2147483647)/2147483647;
   for(let i=0;i<w*h/(se===2?22:55);i++){const x=(1+r()*(w-2))*T,y=(1+r()*(h-2))*T,p=c.getImageData(x*2,y*2,1,1).data;
     if(se===2?p[2]<70&&p[0]>90:p[0]>200&&p[1]>210)art(se===2?'leafpile':'ice',x,y,se===2?.3:.42,.5,.5,c)}}
-function resetGrounds(){window.TGEN=null;for(const k in BGB)BGB[k]=null;ground=null;wground=null;tground=null;for(const k in ground2)delete ground2[k]}
+function resetGrounds(){for(const k in LITC)delete LITC[k];window.TGEN=null;for(const k in BGB)BGB[k]=null;ground=null;wground=null;tground=null;for(const k in ground2)delete ground2[k]}
 function weatherFx(t,dt){const w=S.weather||'sun';if(S.scene==='mine'||S.scene==='home'||S.scene==='shop')return;const W=VW*T,H=VH*T;
   if(w==='rain'||w==='storm'){ctx.strokeStyle='#cfe6ff88';ctx.lineWidth=1.5;ctx.beginPath();const n=w==='storm'?150:90;for(let i=0;i<n;i++){const rx=(i*97+t*(w==='storm'?420:240))%(W+60)-30,ry=(i*53+t*620)%H;ctx.moveTo(rx,ry);ctx.lineTo(rx-(w==='storm'?10:5),ry+14)}ctx.stroke()}
   if(w==='storm'){nextBolt-=dt;if(nextBolt<=0){nextBolt=5+Math.random()*9;flash=.35;if(AC){noise(1.6,.12,180);tone(55,1.2,'sine',.08,.6)}}if(flash>0){ctx.fillStyle=`rgba(255,255,240,${flash})`;ctx.fillRect(0,0,W,H);flash=Math.max(0,flash-dt*.9)}}
@@ -2362,7 +2404,7 @@ function draw(t){if(!cv.width)return;if(!ground)buildGround();const sc=cv.width/
   ctx.restore();
   // lighting
   if(S){const tm=S.time;let[col,a]=skyLight(tm);if(S.scene==='home'||S.scene==='shop')a*=.55;
-    if(S.scene==='mine'){a=0;mineLight(camX,camY)}else if(S.rain&&a<.2&&tm<1080)a=.2,col='60,80,110';if(a>0){ctx.fillStyle=`rgba(${col},${a})`;ctx.fillRect(0,0,VW*T,VH*T)}
+    if(S.scene==='mine'){a=0;mineLight(camX,camY)}else if(S.rain&&a<.2&&tm<1080)a=.2,col='60,80,110';goldenHour(tm);if(a>0)nightLayer(col,a,camX,camY)
     weatherFx(t,1/60);
     if(playing)hud()}
   drawFade();
