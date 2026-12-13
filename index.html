@@ -138,6 +138,19 @@ html,body{overscroll-behavior:none}body{touch-action:manipulation;-webkit-touch-
 .alb figcaption{font-size:15px;line-height:1.15;margin-top:6px;color:#5e3a1a;text-align:center}.alb figcaption small{display:block;color:#a07a5a;font-size:13px}
 .colh{margin:12px 0 6px;color:#5e3a1a}.colh small{color:#a07a5a;font-weight:normal}.colg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
 .colg>div{text-align:center;font-size:13px;line-height:1.1;color:#5e3a1a}.colg img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;display:block;margin:0 auto 3px}.colg .no img{filter:brightness(0);opacity:.22}.colg .no span{color:#b89a7a}
+
+@keyframes ovIn{from{background:rgba(24,14,34,0)}to{background:rgba(24,14,34,.34)}}
+@keyframes panelIn{0%{transform:translateY(18px) scale(.94);opacity:0}65%{transform:translateY(-2px) scale(1.012);opacity:1}100%{transform:none;opacity:1}}
+@keyframes dlgIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+#panelOv.on,#shopOv.on{animation:ovIn .2s ease-out forwards}
+#panelOv.on .panel,#shopOv.on .panel{animation:panelIn .28s cubic-bezier(.2,.9,.3,1.15)}
+.dlg.on{animation:dlgIn .2s ease-out}
+.dlg #dtxt{cursor:pointer}.tw-h{color:transparent}
+.item{transition:background .15s;border-radius:8px}
+button{transition:transform .08s,filter .12s,box-shadow .08s}
+@media (hover:hover){.item:hover{background:#fff4dc}button:not(:disabled):hover{filter:brightness(1.07)}}
+.panel.shop{position:relative}.shop .top{padding-right:40px}
+.pX{position:absolute;top:10px;right:10px;width:34px;height:34px;min-height:34px!important;min-width:34px;padding:0!important;border-radius:50%!important;font-size:22px!important;line-height:1;box-shadow:0 3px 0 var(--wood2)!important;background:#fff!important;flex:none!important}
 </style>
 </head>
 <body>
@@ -222,7 +235,7 @@ function art(k,x,y,s=.5,ax=.5,ay=1,c=ctx){const r=A[seasK(k)];if(!r)return;const
 const SWAY=new Set(['pine','oak','palm','bush','bush_pick','fern','hearttree','b5_feeder']),swayK=k=>SWAY.has(k)||k.startsWith('tree_')||k.startsWith('or_')&&!k.endsWith('_0');
 function swayAmt(x){const t=performance.now()/1000,w=S.weather,m=w==='storm'?3.2:w==='wind'?2.6:w==='rain'?1.4:1;return(Math.sin(t*1.1+x*.013)*.018+Math.sin(t*2.3+x*.031)*.007)*m}
 function gt(c,k,x,y,w=T,h=T){const r=A[seasK(k)];c.drawImage(AP(r),r[0],r[1],r[2],r[3],x*T,y*T,w,h)}
-const GAMEVER='12.1',BUILT='Dec 12, 9:35 PM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
+const GAMEVER='12.2',BUILT='Dec 12, 10:00 PM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
 const CH=ART.chars||{};
 function chr(key,row,col,x,y){const r=A['ch_'+key],c=CH[key];ctx.drawImage(AP(r),r[0]+col*c.fw,r[1]+row*c.fh,c.fw,c.fh,x-c.ax*.5,y-c.ay*.5,c.fw*.5,c.fh*.5)}
 function grassTile(c,x,y){const r=A['grass_'+SK[curSeason()]];c.drawImage(AP(r),r[0],r[1],r[2],r[3],x,y,T,T)}
@@ -972,6 +985,21 @@ const _dp12=drawPlayer;drawPlayer=function(){const a=P.anim;if(!a||a.sheet!=='ac
   body();
   if(swing){const an=swingAng(u);if(u>.32&&u<.7)swoosh(hx,hy,-1.6,an,flip,.35*(1-Math.abs(u-.5)/.2));drawTool(k,hx,hy,an,flip)}
   else if(k==='water'){const tilt=Math.min(1,u/.45)*.7;drawTool('water',hx+(flip?-6:6),hy+8,tilt,flip);if(u>.4&&u<.92)for(let i=0;i<2;i++)parts.push({x:hx+(flip?-34:34),y:hy+16,vx:(flip?-1:1)*(10+Math.random()*25),vy:40+Math.random()*30,life:.25,col:i?'#9fd0f0':'#e8f6ff',kind:'drop'})}}
+// ---------- 12.2 menus that feel good ----------
+function uiSnd(k){if(!AC)return;if(k==='open'){noise(.09,.018,2600);tone(620,.09,'sine',.014,1.3)}else if(k==='close'){tone(560,.08,'sine',.013,.78)}else if(k==='tick'){tone(1500,.025,'sine',.009)}}
+[['panelOv','pClose'],['shopOv','shopClose']].forEach(([ov,cl])=>{const pn=document.querySelector('#'+ov+' .panel');if(!pn||pn.querySelector('.pX'))return;const x=document.createElement('button');x.className='pX alt';x.textContent='×';x.setAttribute('aria-label','Close');x.onclick=()=>$(cl).click();pn.appendChild(x)});
+const _op12=openPanel;openPanel=function(){const was=$('panelOv').classList.contains('on');_op12.apply(this,arguments);if(!was)uiSnd('open')};
+const _cs12=closeShop;closeShop=function(){const was=$('panelOv').classList.contains('on')||$('shopOv').classList.contains('on');const r=_cs12.apply(this,arguments);if(was)uiSnd('close');return r};
+$('pClose').onclick=closeShop;$('shopClose').onclick=closeShop;
+document.addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(b&&!b.disabled)uiSnd('tick')},true);
+// typewriter dialog: the full line is always in the box (layout never jumps); letters fade in with a soft voice per speaker
+const TWR={t:null};
+function twVoice(who){let h=0;for(const c of who||'')h=(h*31+c.charCodeAt(0))%997;return who==='Shawn'?190:who?260+h%260:0}
+function twStart(){const el=$('dtxt');if(TWR.t){clearInterval(TWR.t);TWR.t=null}const txt=el.textContent,who=$('dwho').textContent,vf=twVoice(who);el.innerHTML='';const v=document.createElement('span'),h=document.createElement('span');h.className='tw-h';h.textContent=txt;el.append(v,h);let i=0,n=0;
+  TWR.done=()=>{if(TWR.t){clearInterval(TWR.t);TWR.t=null}v.textContent=txt;h.textContent=''};
+  TWR.t=setInterval(()=>{if(!el.isConnected||el.firstChild!==v){clearInterval(TWR.t);TWR.t=null;return}const step=3;for(let k=0;k<step&&i<txt.length;k++){i++;if(/[a-z]/i.test(txt[i-1])&&++n%4===0&&vf&&AC)tone(vf*(1+((n*7)%5)*.04),.045,'triangle',.012)}v.textContent=txt.slice(0,i);h.textContent=txt.slice(i);if(i>=txt.length){clearInterval(TWR.t);TWR.t=null}},50)}
+const _nd12=nextDlg;nextDlg=function(){const r=_nd12.apply(this,arguments);if(dlgOn)twStart();else if(TWR.t){clearInterval(TWR.t);TWR.t=null}return r};
+$('dtxt').addEventListener('click',()=>{TWR.done&&TWR.done()});$('dwho').addEventListener('click',()=>{TWR.done&&TWR.done()});
 $('bMenu').onclick=toMenu;
 const pk=(x,y)=>x+','+y;
 const plot=(x,y)=>S.plots[pk(x,y)];
