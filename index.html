@@ -218,7 +218,7 @@ const INDOOR_SC=new Set(['gh','home','shop','mine']);
 function seasK(k){if(!SEAS_ART.has(k)||!S||INDOOR_SC.has(S.scene))return k;const k2=k+'_'+SK[curSeason()];return A[k2]?k2:k}
 function art(k,x,y,s=.5,ax=.5,ay=1,c=ctx){const r=A[seasK(k)];if(!r)return;c.drawImage(AP(r),r[0],r[1],r[2],r[3],x-r[2]*s*ax,y-r[3]*s*ay,r[2]*s,r[3]*s)}
 function gt(c,k,x,y,w=T,h=T){const r=A[seasK(k)];c.drawImage(AP(r),r[0],r[1],r[2],r[3],x*T,y*T,w,h)}
-const GAMEVER='11.4',BUILT='Dec 12, 6:18 PM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
+const GAMEVER='11.5',BUILT='Dec 12, 7:42 PM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
 const CH=ART.chars||{};
 function chr(key,row,col,x,y){const r=A['ch_'+key],c=CH[key];ctx.drawImage(AP(r),r[0]+col*c.fw,r[1]+row*c.fh,c.fw,c.fh,x-c.ax*.5,y-c.ay*.5,c.fw*.5,c.fh*.5)}
 function grassTile(c,x,y){const r=A['grass_'+SK[curSeason()]];c.drawImage(AP(r),r[0],r[1],r[2],r[3],x,y,T,T)}
@@ -1778,8 +1778,61 @@ tmap[26][10]=31;tmap[26][11]=31;
 const TSOLID=new Set([3,21,22,24,25,26,31,48]);tmap[9][18]=48;
 const tsolid=(tx,ty)=>tx<0||ty<0||tx>=TW||ty>=TH||TSOLID.has(tmap[ty][tx]);
 let tground=null;
-function buildTownGround(){const[g,c]=grassGround(TW,TH,'rgba(255,240,200,.08)');
-  for(let y=0;y<TH;y++)for(let x=0;x<TW;x++){const v=tmap[y][x];if(v===1)pathTile(c,x,y);if(v===20||v===21||v===70||(v>=24&&v<=26&&x>=15&&x<=25&&y>=10&&y<=15))gt(c,'t_cobble',x,y)}
+function isTownCob(x,y){if(x<0||y<0||x>=TW||y>=TH)return false;const v=tmap[y][x];return v===20||v===21||v===70||(v>=24&&v<=26&&x>=15&&x<=25&&y>=10&&y<=15)}
+// soft patch: draw a tiled surface over the ground with rounded corners, filleted inner corners, a wobbly edge, curb, shadow and grass tufts.
+// Works in chunks of 8x8 tiles so it never holds more than a few small canvases (iPhone canvas memory).
+const SPC={};function spCan(i,w,h){let m=SPC[i];if(!m){m=SPC[i]=document.createElement('canvas')}if(m.width!==w||m.height!==h){m.width=w;m.height=h}const x=m.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);return[m,x]}
+function softPatch(...a){for(const _ of softPatchGen(...a));}
+function* softPatchGen(c,W,H,isIn,isAtt,key,o={}){const Rc=o.rc||40,Rf=o.rf||22,PX=2;let q=o.seed||7331;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;
+  const solid=(x,y)=>isIn(x,y)||isAtt(x,y),D4=[[1,1],[-1,1],[1,-1],[-1,-1]],ops=[];
+  let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(isIn(x,y)){ops.push(['r',x*T,y*T]);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  if(x1<0)return;
+  const cuts=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(isIn(x,y))for(const[sx,sy]of D4){const nx=x+(sx<0?1:-1),ny=y+(sy<0?1:-1);
+    if(!solid(nx,y)&&!solid(x,ny)&&!solid(nx,ny))cuts.push(['k',(x+(sx<0?1:0))*T,(y+(sy<0?1:0))*T,sx,sy,Rc,0])}
+  ops.push(...cuts);
+  const edgePts=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(isIn(x,y))for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(!solid(x+dx,y+dy))
+    for(let i=0;i<4;i++){const t=(i+.5+(rnd()-.5)*.6)/4;edgePts.push([dx?(x+(dx>0?1:0))*T:(x+t)*T,dy?(y+(dy>0?1:0))*T:(y+t)*T,dx,dy])}
+  edgePts.forEach(([px,py])=>{if(rnd()<.5)ops.push(['c',px,py,2+rnd()*3.5,0])});
+  edgePts.forEach(([px,py])=>{if(rnd()<.45)ops.push(['c',px,py,2+rnd()*3,1])});
+  for(let y=y0-1;y<=y1+1;y++)for(let x=x0-1;x<=x1+1;x++)if(!solid(x,y))for(const[sx,sy]of D4){const nx=x+(sx>0?-1:1),ny=y+(sy>0?-1:1);
+    if(isIn(nx,y)&&isIn(x,ny))ops.push(['k',(x+(sx>0?0:1))*T,(y+(sy>0?0:1))*T,sx,sy,Rf,1])}
+  ops.push(...cuts);
+  const r=A[seasK(key)],CH=10,MG=1,cw=(CH+2*MG)*T,cb=o.curb||4;
+  for(let cy=Math.floor(y0/CH)*CH;cy<=y1;cy+=CH)for(let cx=Math.floor(x0/CH)*CH;cx<=x1;cx+=CH){
+    let any=false;for(let y=cy-1;y<=cy+CH&&!any;y++)for(let x=cx-1;x<=cx+CH;x++)if(isIn(x,y)){any=true;break}if(!any)continue;
+    const ox=(cx-MG)*T,oy=(cy-MG)*T,P2=cw*PX;
+    // mask at game resolution
+    const[m,mx]=spCan(0,cw,cw);mx.setTransform(1,0,0,1,-ox,-oy);mx.fillStyle='#fff';
+    for(const op of ops){if(op[0]==='r'){if(op[1]>=ox-T&&op[1]<=ox+cw&&op[2]>=oy-T&&op[2]<=oy+cw){mx.globalCompositeOperation='source-over';mx.fillRect(op[1],op[2],T,T)}continue}
+      const px=op[1],py=op[2];if(px<ox-T||px>ox+cw+T||py<oy-T||py>oy+cw+T)continue;
+      if(op[0]==='c'){mx.globalCompositeOperation=op[4]?'source-over':'destination-out';mx.beginPath();mx.arc(px,py,op[3],0,7);mx.fill()}
+      else{const[,kx,ky,sx,sy,R,add]=op;mx.globalCompositeOperation=add?'source-over':'destination-out';mx.beginPath();mx.moveTo(kx+sx*R,ky);mx.arcTo(kx,ky,kx,ky+sy*R,R);mx.lineTo(kx,ky);mx.closePath();mx.fill()}}
+    mx.setTransform(1,0,0,1,0,0);mx.globalCompositeOperation='source-over';
+    c.save();c.beginPath();c.rect(cx*T,cy*T,CH*T,CH*T);c.clip();
+    // soft shadow just outside the edge
+    const[w,wx]=spCan(1,cw,cw);wx.globalAlpha=.3;wx.drawImage(m,0,3);wx.drawImage(m,0,5);wx.globalAlpha=1;wx.globalCompositeOperation='source-in';wx.fillStyle='rgba(40,32,18,.5)';wx.fillRect(0,0,cw,cw);c.drawImage(w,ox,oy,cw,cw);
+    // surface at full detail, cut to the mask
+    const[sf,sx_]=spCan(2,P2,P2);sx_.setTransform(PX,0,0,PX,-ox*PX,-oy*PX);for(let y=cy-MG;y<cy+CH+MG;y++)for(let x=cx-MG;x<cx+CH+MG;x++)if(solid(x,y)||solid(x+1,y)||solid(x-1,y)||solid(x,y+1)||solid(x,y-1))sx_.drawImage(AP(r),r[0],r[1],r[2],r[3],x*T,y*T,T,T);
+    sx_.setTransform(1,0,0,1,0,0);sx_.globalCompositeOperation='destination-in';sx_.drawImage(m,0,0,P2,P2);c.drawImage(sf,ox,oy,cw,cw);
+    // curb: mask minus a slightly shrunk mask
+    const[e,ex]=spCan(1,cw,cw);ex.drawImage(m,0,0);ex.globalCompositeOperation='destination-in';for(const[dx,dy]of[[cb,0],[-cb,0],[0,cb],[0,-cb]])ex.drawImage(m,dx,dy);
+    mx.globalCompositeOperation='destination-out';mx.drawImage(e,0,0);mx.globalCompositeOperation='source-in';mx.fillStyle=o.curbCol||'rgba(64,52,46,.5)';mx.fillRect(0,0,cw,cw);
+    c.drawImage(m,ox,oy,cw,cw);c.restore();yield 1}
+  for(const k in SPC){SPC[k].width=1;SPC[k].height=1}
+  // stray stones that wandered into the grass, and grass tufts leaning over the edge
+  edgePts.forEach(([px,py,dx,dy])=>{if(rnd()<.09){const d=5+rnd()*9,sx=px+dx*d+(dy?(rnd()-.5)*8:0),sy=py+dy*d+(dx?(rnd()-.5)*8:0),rr=2.2+rnd()*1.8;
+      c.save();c.beginPath();c.ellipse(sx,sy,rr*1.2,rr,0,0,7);c.clip();const tx=Math.floor(sx/T)*T,ty=Math.floor(sy/T)*T;c.drawImage(AP(r),r[0],r[1],r[2],r[3],tx,ty,T,T);c.drawImage(AP(r),r[0],r[1],r[2],r[3],tx+(sx-tx>T-6?T:-T),ty,T,T);c.restore();
+      c.fillStyle='rgba(40,32,18,.18)';c.beginPath();c.ellipse(sx,sy+rr*.8,rr*1.1,rr*.45,0,0,7);c.fill()}});
+  if(o.tufts!==false)edgePts.forEach(([px,py,dx,dy])=>{if(rnd()<.32){const ox=px+dx*5,oy=py+dy*5,d=c.getImageData(Math.round(ox*PX),Math.round(oy*PX),1,1).data,col='rgb('+d[0]+','+d[1]+','+d[2]+')',dk='rgb('+(d[0]*.72|0)+','+(d[1]*.78|0)+','+(d[2]*.72|0)+')';
+      const bx=px-dx*2+(dy?(rnd()-.5)*8:0),by=py-dy*2+(dx?(rnd()-.5)*8:0)+2,n=3+(rnd()*3|0);c.lineCap='round';c.lineWidth=1.7;
+      for(let i=0;i<n;i++){const lx=bx+(i-(n-1)/2)*2.2+(rnd()-.5),h=3+rnd()*5,le=(i-(n-1)/2)*1.3+(rnd()-.5)*1.5;c.strokeStyle=i%2?col:dk;c.beginPath();c.moveTo(lx,by);c.quadraticCurveTo(lx+le*.3,by-h*.6,lx+le,by-h);c.stroke()}}})}
+// the town ground is built in small steps while Jessi is elsewhere, so walking into town never hitches
+function buildTownGround(){if(!window.TGEN)window.TGEN=townGroundGen();while(!window.TGEN.next().done);window.TGEN=null}
+setInterval(()=>{if(typeof S==='undefined'||!S||S.scene==='town'||tground||typeof tmap==='undefined')return;if(!window.TGEN)window.TGEN=townGroundGen();const t0=performance.now();let r;do{r=window.TGEN.next()}while(!r.done&&performance.now()-t0<8);if(r.done){window.TGEN=null;tground=1}},150);
+function* townGroundGen(){yield 0;const[g,c]=grassGround(TW,TH,'rgba(255,240,200,.08)');
+  const road=(x,y)=>x>=0&&y>=0&&x<TW&&y<TH&&tmap[y][x]===1,edge=(x,y)=>x<0||y<0||x>=TW||y>=TH;
+  yield* softPatchGen(c,TW,TH,road,(x,y)=>edge(x,y)||isTownCob(x,y),'t_path',{rc:20,rf:16,seed:911,curb:3,curbCol:'rgba(90,60,30,.28)'});
+  yield* softPatchGen(c,TW,TH,isTownCob,(x,y)=>road(x,y)||edge(x,y),'t_cobble',{rc:40,rf:22,seed:4242})
   seasonTint(c,TW,TH);ground2.town=g}
 function bld(b){const x=b.x*T,y=b.y*T,w=b.w*T,h=b.h*T;R(x+6,y+h-6,w-12,10,'#00000030');art(b.k,x+2*T+24,y+h+2,.5,b.ax||.5)}
 function fountain(x,y,t){art('fountain',x,y+36,.5);if(curSeason()!==3)for(let i=0;i<4;i++){const a=t*3+i*1.6;R(x+Math.cos(a)*16,y+6+Math.abs(Math.sin(a*2))*10,2,2,'#e8f6ff')}}
@@ -2156,7 +2209,7 @@ const bdayToday=()=>Object.keys(BDAY).find(k=>BDAY[k][0]===monthOf(S.day)&&BDAY[
 function seasonTint(c,w,h){const se=curSeason();if(se<2)return;let q=w*31+h*17;const r=()=>(q=(q*16807)%2147483647)/2147483647;
   for(let i=0;i<w*h/(se===2?22:55);i++){const x=(1+r()*(w-2))*T,y=(1+r()*(h-2))*T,p=c.getImageData(x*2,y*2,1,1).data;
     if(se===2?p[2]<70&&p[0]>90:p[0]>200&&p[1]>210)art(se===2?'leafpile':'ice',x,y,se===2?.3:.42,.5,.5,c)}}
-function resetGrounds(){ground=null;wground=null;tground=null;for(const k in ground2)delete ground2[k]}
+function resetGrounds(){window.TGEN=null;ground=null;wground=null;tground=null;for(const k in ground2)delete ground2[k]}
 function weatherFx(t,dt){const w=S.weather||'sun';if(S.scene==='mine'||S.scene==='home'||S.scene==='shop')return;const W=VW*T,H=VH*T;
   if(w==='rain'||w==='storm'){ctx.strokeStyle='#cfe6ff88';ctx.lineWidth=1.5;ctx.beginPath();const n=w==='storm'?150:90;for(let i=0;i<n;i++){const rx=(i*97+t*(w==='storm'?420:240))%(W+60)-30,ry=(i*53+t*620)%H;ctx.moveTo(rx,ry);ctx.lineTo(rx-(w==='storm'?10:5),ry+14)}ctx.stroke()}
   if(w==='storm'){nextBolt-=dt;if(nextBolt<=0){nextBolt=5+Math.random()*9;flash=.35;if(AC){noise(1.6,.12,180);tone(55,1.2,'sine',.08,.6)}}if(flash>0){ctx.fillStyle=`rgba(255,255,240,${flash})`;ctx.fillRect(0,0,W,H);flash=Math.max(0,flash-dt*.9)}}
