@@ -218,7 +218,7 @@ const INDOOR_SC=new Set(['gh','home','shop','mine']);
 function seasK(k){if(!SEAS_ART.has(k)||!S||INDOOR_SC.has(S.scene))return k;const k2=k+'_'+SK[curSeason()];return A[k2]?k2:k}
 function art(k,x,y,s=.5,ax=.5,ay=1,c=ctx){const r=A[seasK(k)];if(!r)return;c.drawImage(AP(r),r[0],r[1],r[2],r[3],x-r[2]*s*ax,y-r[3]*s*ay,r[2]*s,r[3]*s)}
 function gt(c,k,x,y,w=T,h=T){const r=A[seasK(k)];c.drawImage(AP(r),r[0],r[1],r[2],r[3],x*T,y*T,w,h)}
-const GAMEVER='11.5',BUILT='Dec 12, 7:42 PM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
+const GAMEVER='11.6',BUILT='Dec 12, 8:06 PM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
 const CH=ART.chars||{};
 function chr(key,row,col,x,y){const r=A['ch_'+key],c=CH[key];ctx.drawImage(AP(r),r[0]+col*c.fw,r[1]+row*c.fh,c.fw,c.fh,x-c.ax*.5,y-c.ay*.5,c.fw*.5,c.fh*.5)}
 function grassTile(c,x,y){const r=A['grass_'+SK[curSeason()]];c.drawImage(AP(r),r[0],r[1],r[2],r[3],x,y,T,T)}
@@ -1277,11 +1277,12 @@ function rock(x,y){E(x+24,y+40,20,6,'#00000030');art(S&&S.scene==='beach'&&A.p10
 function heartTree(x,y){E(x+24,y+46,48,12,'#00000035');art('hearttree',x+24,y+54,.5)}
 function sign(x,y,txt,dir){E(x,y-2,14,5,'#00000030');art('signpost',x,y,.5);ctx.fillStyle='#2a1608';ctx.font='19px "Jersey 10",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y-62);ctx.textBaseline='alphabetic'}
 let wground=null;
-function buildWoodsGround(){const g=document.createElement('canvas');g.width=WW*T*2;g.height=WH*T*2;const c=g.getContext('2d');c.scale(2,2);
+function buildWoodsGround(){bgFinish('woods',woodsGroundGen)}
+function* woodsGroundGen(){yield 0;const g=document.createElement('canvas');g.width=WW*T*2;g.height=WH*T*2;const c=g.getContext('2d');c.scale(2,2);
   for(let y=0;y<WH;y++)for(let x=0;x<WW;x++)grassTile(c,x*T,y*T)
-  c.fillStyle=curSeason()===3?'rgba(60,90,140,.12)':'rgba(20,70,40,.22)';c.fillRect(0,0,WW*T,WH*T);c.fillStyle=curSeason()===3?'rgba(255,255,255,.25)':'rgba(120,200,90,.18)';c.fillRect(CLEAR[0]*T,CLEAR[1]*T,(CLEAR[2]-CLEAR[0]+1)*T,(CLEAR[3]-CLEAR[1]+1)*T);
-  for(let y=0;y<WH;y++)for(let x=0;x<WW;x++){const v=wmap[y][x];if(v===1)gt(c,'t_path',x,y);
-    if(v===6||v===10)gt(c,'t_water',x,y)}
+  c.fillStyle=curSeason()===3?'rgba(60,90,140,.12)':'rgba(20,70,40,.22)';c.fillRect(0,0,WW*T,WH*T);softGlade(c,CLEAR[0]*T,CLEAR[1]*T,(CLEAR[2]-CLEAR[0]+1)*T,(CLEAR[3]-CLEAR[1]+1)*T,curSeason()===3?'255,255,255':'120,200,90',curSeason()===3?.25:.18);
+  yield* softPatchGen(c,WW,WH,(x,y)=>x>=0&&y>=0&&x<WW&&y<WH&&wmap[y][x]===1,(x,y)=>x<0||y<0||x>=WW||y>=WH||wmap[y][x]===10,'t_path',{rc:20,rf:16,curb:3,curbCol:'rgba(90,60,30,.28)',seed:6262});
+  for(let y=0;y<WH;y++)for(let x=0;x<WW;x++){const v=wmap[y][x];if(v===6||v===10)gt(c,'t_water',x,y)}
   c.save();c.translate(16*T+6,10*T);c.rotate(Math.PI/2);for(let i=0;i<3;i++)c.drawImage(AP(A.t_plank),...A.t_plank.slice(0,4),0,i*T-2,T,T);c.restore();c.fillStyle='#5e3a1a';c.fillRect(14*T-6,10*T,2*T+12,4);c.fillRect(14*T-6,11*T-4,2*T+12,4);
   if(curSeason()<2)wdeco.forEach(d=>{c.fillStyle=d.c;if(d.k==='leaf'){c.fillRect(d.x,d.y,5,3);c.fillRect(d.x+1,d.y-1,3,5)}else{for(let i=0;i<4;i++){const a=i*1.57;c.fillRect(d.x+Math.cos(a)*3-2,d.y+Math.sin(a)*3-2,4,4)}c.fillStyle='#ffd44a';c.fillRect(d.x-1.5,d.y-1.5,3,3)}});
   seasonTint(c,WW,WH);wground=g}
@@ -1826,7 +1827,13 @@ function* softPatchGen(c,W,H,isIn,isAtt,key,o={}){const Rc=o.rc||40,Rf=o.rf||22,
   if(o.tufts!==false)edgePts.forEach(([px,py,dx,dy])=>{if(rnd()<.32){const ox=px+dx*5,oy=py+dy*5,d=c.getImageData(Math.round(ox*PX),Math.round(oy*PX),1,1).data,col='rgb('+d[0]+','+d[1]+','+d[2]+')',dk='rgb('+(d[0]*.72|0)+','+(d[1]*.78|0)+','+(d[2]*.72|0)+')';
       const bx=px-dx*2+(dy?(rnd()-.5)*8:0),by=py-dy*2+(dx?(rnd()-.5)*8:0)+2,n=3+(rnd()*3|0);c.lineCap='round';c.lineWidth=1.7;
       for(let i=0;i<n;i++){const lx=bx+(i-(n-1)/2)*2.2+(rnd()-.5),h=3+rnd()*5,le=(i-(n-1)/2)*1.3+(rnd()-.5)*1.5;c.strokeStyle=i%2?col:dk;c.beginPath();c.moveTo(lx,by);c.quadraticCurveTo(lx+le*.3,by-h*.6,lx+le,by-h);c.stroke()}}})}
-// the town ground is built in small steps while Jessi is elsewhere, so walking into town never hitches
+// grounds are built in small steps while Jessi is elsewhere, so walking into an area never hitches
+// sunny clearing with a soft, rounded edge instead of a hard rectangle
+function softGlade(c,x,y,w,h,rgb,a){const n=7;for(let i=0;i<n;i++){const d=(i-n/2)*5,r=Math.min(w,h)*.35-d*.5;c.fillStyle='rgba('+rgb+','+(a/n*1.15).toFixed(3)+')';c.beginPath();
+  const X=x+d,Y=y+d,W=w-2*d,H=h-2*d,R=Math.max(8,Math.min(r,W/2,H/2));c.moveTo(X+R,Y);c.arcTo(X+W,Y,X+W,Y+H,R);c.arcTo(X+W,Y+H,X,Y+H,R);c.arcTo(X,Y+H,X,Y,R);c.arcTo(X,Y,X+W,Y,R);c.closePath();c.fill()}}
+const BGB={};function bgFinish(k,mk){if(!BGB[k])BGB[k]=mk();while(!BGB[k].next().done);BGB[k]=null}
+const BGL=[['farm',()=>!!ground,farmGroundGen],['woods',()=>!!wground,woodsGroundGen],['forest',()=>!!ground2.forest,forestGroundGen]];
+setInterval(()=>{if(typeof S==='undefined'||!S||window.TGEN)return;for(const[k,ok,mk]of BGL){if(S.scene===k||ok())continue;if(!BGB[k])BGB[k]=mk();const t0=performance.now();let r;do{r=BGB[k].next()}while(!r.done&&performance.now()-t0<8);if(r.done)BGB[k]=null;return}},150);
 function buildTownGround(){if(!window.TGEN)window.TGEN=townGroundGen();while(!window.TGEN.next().done);window.TGEN=null}
 setInterval(()=>{if(typeof S==='undefined'||!S||S.scene==='town'||tground||typeof tmap==='undefined')return;if(!window.TGEN)window.TGEN=townGroundGen();const t0=performance.now();let r;do{r=window.TGEN.next()}while(!r.done&&performance.now()-t0<8);if(r.done){window.TGEN=null;tground=1}},150);
 function* townGroundGen(){yield 0;const[g,c]=grassGround(TW,TH,'rgba(255,240,200,.08)');
@@ -2033,7 +2040,8 @@ function freshForest(){const f={cut:{},items:[],ring:0,log:0};forestForage(f);re
 function forestForage(f){f.items=[];if(curSeason()===3)return;const free=[];for(let y=1;y<FH-1;y++)for(let x=1;x<FW-1;x++)if(fmap[y][x]===0)free.push([x,y]);
   for(let i=0;i<9&&free.length;i++){const[x,y]=free.splice(Math.floor(Math.random()*free.length),1)[0];f.items.push({x,y,k:i<5?'mushroom':i<7?'berry':'flower'})}}
 function forestDay(){const f=S.forest;if(!f)return;for(const k in f.cut)if(S.day-f.cut[k]>=REGROW)delete f.cut[k];forestForage(f);FHP={}}
-function buildForestGround(){const[g,c]=grassGround(FW,FH,'rgba(10,60,30,.26)');for(let y=0;y<FH;y++)for(let x=0;x<FW;x++)if(fmap[y][x]===1)pathTile(c,x,y);seasonTint(c,FW,FH);ground2.forest=g}
+function buildForestGround(){bgFinish('forest',forestGroundGen)}
+function* forestGroundGen(){yield 0;const[g,c]=grassGround(FW,FH,'rgba(10,60,30,.26)');yield* softPatchGen(c,FW,FH,(x,y)=>x>=0&&y>=0&&x<FW&&y<FH&&fmap[y][x]===1,(x,y)=>x<0||y<0||x>=FW||y>=FH,'t_path',{rc:20,rf:16,curb:3,curbCol:'rgba(90,60,30,.28)',seed:7373});seasonTint(c,FW,FH);ground2.forest=g}
 function shake(key){const d=performance.now()-(FHIT[key]||-1e9);return d<240?Math.sin(d/18)*3*(1-d/240):0}
 function drawForest(t){if(!ground2.forest)buildForestGround();ctx.drawImage(ground2.forest,0,0,FW*T,FH*T);const f=S.forest,ents=[];
   for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const v=fmap[y][x],cx=x*T+24,by=y*T+46,key=x+','+y;
@@ -2209,7 +2217,7 @@ const bdayToday=()=>Object.keys(BDAY).find(k=>BDAY[k][0]===monthOf(S.day)&&BDAY[
 function seasonTint(c,w,h){const se=curSeason();if(se<2)return;let q=w*31+h*17;const r=()=>(q=(q*16807)%2147483647)/2147483647;
   for(let i=0;i<w*h/(se===2?22:55);i++){const x=(1+r()*(w-2))*T,y=(1+r()*(h-2))*T,p=c.getImageData(x*2,y*2,1,1).data;
     if(se===2?p[2]<70&&p[0]>90:p[0]>200&&p[1]>210)art(se===2?'leafpile':'ice',x,y,se===2?.3:.42,.5,.5,c)}}
-function resetGrounds(){window.TGEN=null;ground=null;wground=null;tground=null;for(const k in ground2)delete ground2[k]}
+function resetGrounds(){window.TGEN=null;for(const k in BGB)BGB[k]=null;ground=null;wground=null;tground=null;for(const k in ground2)delete ground2[k]}
 function weatherFx(t,dt){const w=S.weather||'sun';if(S.scene==='mine'||S.scene==='home'||S.scene==='shop')return;const W=VW*T,H=VH*T;
   if(w==='rain'||w==='storm'){ctx.strokeStyle='#cfe6ff88';ctx.lineWidth=1.5;ctx.beginPath();const n=w==='storm'?150:90;for(let i=0;i<n;i++){const rx=(i*97+t*(w==='storm'?420:240))%(W+60)-30,ry=(i*53+t*620)%H;ctx.moveTo(rx,ry);ctx.lineTo(rx-(w==='storm'?10:5),ry+14)}ctx.stroke()}
   if(w==='storm'){nextBolt-=dt;if(nextBolt<=0){nextBolt=5+Math.random()*9;flash=.35;if(AC){noise(1.6,.12,180);tone(55,1.2,'sine',.08,.6)}}if(flash>0){ctx.fillStyle=`rgba(255,255,240,${flash})`;ctx.fillRect(0,0,W,H);flash=Math.max(0,flash-dt*.9)}}
@@ -2263,10 +2271,12 @@ function resize(){const sc=$('screen');
   const r=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);cw=r.width;ch=r.height;cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);ground=null}
 new ResizeObserver(resize).observe(cv);new ResizeObserver(resize).observe($('screen').parentElement);addEventListener('orientationchange',()=>setTimeout(resize,200));
 let ground=null;
-function buildGround(){const g=document.createElement('canvas');g.width=MW*T*2;g.height=MH*T*2;const c=g.getContext('2d');c.scale(2,2);
+function buildGround(){bgFinish('farm',farmGroundGen)}
+function* farmGroundGen(){yield 0;const g=document.createElement('canvas');g.width=MW*T*2;g.height=MH*T*2;const c=g.getContext('2d');c.scale(2,2);
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)grassTile(c,x*T,y*T)
   
-  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(map[y][x]===1||(x===4&&y===4))gt(c,'t_path',x,y);if(map[y][x]===2)gt(c,curSeason()===3?'t_dirt_snow':'t_dirt',x,y)}
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(map[y][x]===2)gt(c,curSeason()===3?'t_dirt_snow':'t_dirt',x,y)}
+  yield* softPatchGen(c,MW,MH,(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&(map[y][x]===1||(x===4&&y===4)),(x,y)=>x<0||y<0||x>=MW||y>=MH,'t_path',{rc:20,rf:16,curb:3,curbCol:'rgba(90,60,30,.28)',seed:5151});
   if(curSeason()<3||A.grassedge_wi){const r=A['grassedge_'+SK[curSeason()]]||A.grassedge,h=r[3]/2;for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++)if(map[y][x]===2)[[0,-1,0],[1,0,1],[0,1,2],[-1,0,3]].forEach(([dx,dy,q])=>{if(map[y+dy][x+dx]===2)return;c.save();c.translate(x*T+24,y*T+24);c.rotate(q*Math.PI/2);c.drawImage(AP(r),r[0],r[1],r[2],r[3],-24,-24-h*.6,T,h);c.restore()})}
   c.fillStyle='#a8a29a';c.fillRect(4*T-2,5*T+1,52,9);c.fillStyle='#c4beb6';c.fillRect(4*T,5*T+1,48,3);
   c.fillStyle='#8a7a5c';c.beginPath();c.ellipse(23.5*T,13*T,1.8*T,1.6*T,0,0,7);c.fill();c.save();c.beginPath();c.ellipse(23.5*T,12.9*T,1.65*T,1.45*T,0,0,7);c.clip();for(let y=11;y<15;y++)for(let x=21;x<26;x++)gt(c,'t_water',x,y);c.restore();
