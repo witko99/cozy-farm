@@ -218,7 +218,7 @@ const INDOOR_SC=new Set(['gh','home','shop','mine']);
 function seasK(k){if(!SEAS_ART.has(k)||!S||INDOOR_SC.has(S.scene))return k;const k2=k+'_'+SK[curSeason()];return A[k2]?k2:k}
 function art(k,x,y,s=.5,ax=.5,ay=1,c=ctx){const r=A[seasK(k)];if(!r)return;c.drawImage(AP(r),r[0],r[1],r[2],r[3],x-r[2]*s*ax,y-r[3]*s*ay,r[2]*s,r[3]*s)}
 function gt(c,k,x,y,w=T,h=T){const r=A[seasK(k)];c.drawImage(AP(r),r[0],r[1],r[2],r[3],x*T,y*T,w,h)}
-const GAMEVER='11.6',BUILT='Dec 12, 8:06 PM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
+const GAMEVER='11.7',BUILT='Dec 12, 8:33 PM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
 const CH=ART.chars||{};
 function chr(key,row,col,x,y){const r=A['ch_'+key],c=CH[key];ctx.drawImage(AP(r),r[0]+col*c.fw,r[1]+row*c.fh,c.fw,c.fh,x-c.ax*.5,y-c.ay*.5,c.fw*.5,c.fh*.5)}
 function grassTile(c,x,y){const r=A['grass_'+SK[curSeason()]];c.drawImage(AP(r),r[0],r[1],r[2],r[3],x,y,T,T)}
@@ -1283,10 +1283,11 @@ function* woodsGroundGen(){yield 0;const g=document.createElement('canvas');g.wi
   c.fillStyle=curSeason()===3?'rgba(60,90,140,.12)':'rgba(20,70,40,.22)';c.fillRect(0,0,WW*T,WH*T);softGlade(c,CLEAR[0]*T,CLEAR[1]*T,(CLEAR[2]-CLEAR[0]+1)*T,(CLEAR[3]-CLEAR[1]+1)*T,curSeason()===3?'255,255,255':'120,200,90',curSeason()===3?.25:.18);
   yield* softPatchGen(c,WW,WH,(x,y)=>x>=0&&y>=0&&x<WW&&y<WH&&wmap[y][x]===1,(x,y)=>x<0||y<0||x>=WW||y>=WH||wmap[y][x]===10,'t_path',{rc:20,rf:16,curb:3,curbCol:'rgba(90,60,30,.28)',seed:6262});
   for(let y=0;y<WH;y++)for(let x=0;x<WW;x++){const v=wmap[y][x];if(v===6||v===10)gt(c,'t_water',x,y)}
+  streamBanks(c);
   c.save();c.translate(16*T+6,10*T);c.rotate(Math.PI/2);for(let i=0;i<3;i++)c.drawImage(AP(A.t_plank),...A.t_plank.slice(0,4),0,i*T-2,T,T);c.restore();c.fillStyle='#5e3a1a';c.fillRect(14*T-6,10*T,2*T+12,4);c.fillRect(14*T-6,11*T-4,2*T+12,4);
   if(curSeason()<2)wdeco.forEach(d=>{c.fillStyle=d.c;if(d.k==='leaf'){c.fillRect(d.x,d.y,5,3);c.fillRect(d.x+1,d.y-1,3,5)}else{for(let i=0;i<4;i++){const a=i*1.57;c.fillRect(d.x+Math.cos(a)*3-2,d.y+Math.sin(a)*3-2,4,4)}c.fillStyle='#ffd44a';c.fillRect(d.x-1.5,d.y-1.5,3,3)}});
   seasonTint(c,WW,WH);wground=g}
-function drawWoodsWorld(t){if(!wground)buildWoodsGround();ctx.drawImage(wground,0,0,WW*T,WH*T);for(let y=0;y<WH;y++)for(let x=0;x<WW;x++)if(wmap[y][x]===6){let n=1;while(wmap[y][x+n]===6)n++;water('w_stream',x*T,y*T,n*T+1,T+1,t);x+=n-1}const w=S.woods,ents=[];
+function drawWoodsWorld(t){if(!wground)buildWoodsGround();ctx.drawImage(wground,0,0,WW*T,WH*T);ctx.save();ctx.clip(streamShape().clip);for(let y=0;y<WH;y++)for(let x=0;x<WW;x++)if(wmap[y][x]===6){let n=1;while(wmap[y][x+n]===6)n++;water('w_stream',x*T,y*T,n*T+1,T+1,t);x+=n-1}ctx.restore();const w=S.woods,ents=[];
   for(let y=0;y<WH;y++)for(let x=0;x<WW;x++){const v=wmap[y][x];
     if(v===3)ents.push([y*T+44,()=>{tree(x*T+24,y*T+46)}]);
     if(v===11)ents.push([y*T+40,()=>drawBerryBush(x*T,y*T,!w.bush[x+','+y]&&curSeason()!==3)]);
@@ -1831,6 +1832,24 @@ function* softPatchGen(c,W,H,isIn,isAtt,key,o={}){const Rc=o.rc||40,Rf=o.rf||22,
 // sunny clearing with a soft, rounded edge instead of a hard rectangle
 function softGlade(c,x,y,w,h,rgb,a){const n=7;for(let i=0;i<n;i++){const d=(i-n/2)*5,r=Math.min(w,h)*.35-d*.5;c.fillStyle='rgba('+rgb+','+(a/n*1.15).toFixed(3)+')';c.beginPath();
   const X=x+d,Y=y+d,W=w-2*d,H=h-2*d,R=Math.max(8,Math.min(r,W/2,H/2));c.moveTo(X+R,Y);c.arcTo(X+W,Y,X+W,Y+H,R);c.arcTo(X+W,Y+H,X,Y+H,R);c.arcTo(X,Y+H,X,Y,R);c.arcTo(X,Y,X+W,Y,R);c.closePath();c.fill()}}
+// woods stream: wavy banks instead of straight tile edges
+let STRM=null;
+function streamShape(){if(STRM)return STRM;const L=[],Rr=[],wob=(y,k)=>Math.max(1.5,6+3.4*Math.sin(y*.041+k)+2.1*Math.sin(y*.13+k*2.3)+.9*Math.sin(y*.43+k*5.1));
+  for(let y=0;y<WH;y++){let a=-1,b=-1;for(let x=0;x<WW;x++)if(wmap[y][x]===6||wmap[y][x]===10){if(a<0)a=x;b=x}if(a<0)continue;
+    for(let py=y*T;py<(y+1)*T+(y===WH-1?1:0);py+=6){L.push([a*T+wob(py,0),py]);Rr.push([(b+1)*T-wob(py,1.7),py])}}
+  const clip=new Path2D();if(L.length){const top=L[0][1]-2,bot=L[L.length-1][1]+8;clip.moveTo(L[0][0]+2,top);L.forEach(([x,y])=>clip.lineTo(x+2,y));clip.lineTo(L[L.length-1][0]+2,bot);
+    clip.lineTo(Rr[Rr.length-1][0]-2,bot);for(let i=Rr.length-1;i>=0;i--)clip.lineTo(Rr[i][0]-2,Rr[i][1]);clip.lineTo(Rr[0][0]-2,top);clip.closePath()}
+  return STRM={L,R:Rr,clip}}
+function streamBanks(c){const{L,R}=streamShape(),se=curSeason();let q=8128;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;
+  const mud=['#7d5f3c','#7a5a36','#6f5232','#d8dee6'][se],wet='rgba(28,40,52,.38)';
+  const land=(pts,sd)=>{c.save();c.beginPath();const ex=Math.round(pts[0][0]/T)*T;c.moveTo(ex,pts[0][1]-2);pts.forEach(([x,y])=>c.lineTo(x,y));c.lineTo(ex,pts[pts.length-1][1]+8);c.closePath();c.clip();
+    pts.forEach(([x,y],i)=>{if(i%8)return;const ty=Math.floor(y/T),tx=Math.floor((x-sd*2)/T);grassTile(c,tx*T,ty*T)});c.fillStyle=se===3?'rgba(60,90,140,.12)':'rgba(20,70,40,.22)';c.fillRect(ex-T,0,2*T,WH*T);c.restore()};
+  const line=(pts,dx,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x+dx,y):c.moveTo(x+dx,y));c.stroke()};
+  [[L,1],[R,-1]].forEach(([pts,sd])=>{land(pts,sd);line(pts,-sd*1.5,8,mud);line(pts,sd*2.2,2.2,wet);
+    pts.forEach(([x,y],i)=>{if(i%2)return;const r=rnd();
+      if(r<.16){const px=x-sd*(2+rnd()*3),py=y+rnd()*5,rr=1.8+rnd()*1.8;c.fillStyle=se===3?'#9aa3ad':'#8d8a84';c.beginPath();c.ellipse(px,py,rr*1.25,rr,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.35)';c.fillRect(px-rr*.5,py-rr*.6,rr*.7,rr*.5)}
+      else if(r<.62){const gx=x-sd*(5+rnd()*2),gy=y+rnd()*5,d=c.getImageData(Math.round((gx-sd*6)*2),Math.round(gy*2),1,1).data,col='rgb('+d[0]+','+d[1]+','+d[2]+')',dk='rgb('+(d[0]*.72|0)+','+(d[1]*.78|0)+','+(d[2]*.72|0)+')',n=3+(rnd()*3|0);c.lineCap='round';c.lineWidth=1.7;
+        for(let k=0;k<n;k++){const lx=gx+(k-(n-1)/2)*2.1,h=3+rnd()*5,le=sd*(1.5+rnd()*2);c.strokeStyle=k%2?col:dk;c.beginPath();c.moveTo(lx,gy+3);c.quadraticCurveTo(lx+le*.3,gy+3-h*.6,lx+le,gy+3-h);c.stroke()}}})})}
 const BGB={};function bgFinish(k,mk){if(!BGB[k])BGB[k]=mk();while(!BGB[k].next().done);BGB[k]=null}
 const BGL=[['farm',()=>!!ground,farmGroundGen],['woods',()=>!!wground,woodsGroundGen],['forest',()=>!!ground2.forest,forestGroundGen]];
 setInterval(()=>{if(typeof S==='undefined'||!S||window.TGEN)return;for(const[k,ok,mk]of BGL){if(S.scene===k||ok())continue;if(!BGB[k])BGB[k]=mk();const t0=performance.now();let r;do{r=BGB[k].next()}while(!r.done&&performance.now()-t0<8);if(r.done)BGB[k]=null;return}},150);
