@@ -242,7 +242,7 @@ function art(k,x,y,s=.5,ax=.5,ay=1,c=ctx){const r=A[seasK(k)];if(!r)return;const
 const SWAY=new Set(['pine','oak','palm','bush','bush_pick','fern','hearttree','b5_feeder']),swayK=k=>SWAY.has(k)||k.startsWith('tree_')||k.startsWith('or_')&&!k.endsWith('_0');
 function swayAmt(x){const t=performance.now()/1000,w=S.weather,m=w==='storm'?3.2:w==='wind'?2.6:w==='rain'?1.4:1;return(Math.sin(t*1.1+x*.013)*.018+Math.sin(t*2.3+x*.031)*.007)*m}
 function gt(c,k,x,y,w=T,h=T){const r=A[seasK(k)];c.drawImage(AP(r),r[0]+1,r[1]+1,r[2]-2,r[3]-2,x*T,y*T,w,h)}
-const GAMEVER='19.8',BUILT='Dec 14, 2:26 PM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
+const GAMEVER='20.0',BUILT='Dec 22, 12:08 AM';{const t='Version '+GAMEVER+(BUILT.startsWith('__')?'':' · updated '+BUILT);for(const id of ['verT','verS']){const e=document.getElementById(id);if(e)e.textContent=t}}
 const CH=ART.chars||{};
 function chr(key,row,col,x,y){const r=A['ch_'+key],c=CH[key];ctx.drawImage(AP(r),r[0]+col*c.fw,r[1]+row*c.fh,c.fw,c.fh,x-c.ax*.5,y-c.ay*.5,c.fw*.5,c.fh*.5)}
 function meadowVar(c,w,h,seed){const se=curSeason();let z=seed|0||1;const R=()=>(z=(z*16807)%2147483647)/2147483647;
@@ -505,7 +505,7 @@ function orchAct(k){const st=orStage(k),F=FRUITS[k];
 const hiveReady=()=>S.hive&&S.day-S.hive.d>=3&&curSeason()!==3;
 function hiveFlavor(){const c={};for(const k in S.garden||{}){const g=S.garden[k];if(g&&g.f&&fstage(g)>=1)c[g.f]=(c[g.f]||0)+1}let best=null;for(const f in c)if(!best||c[f]>c[best])best=f;return best}
 function hiveAct(){if(curSeason()===3){floatText(S.x,S.y-90,'The bees are snuggled up for winter. Honey again in spring!','#fff');return}
-  if(!hiveReady()){floatText(S.x,S.y-90,'Bzz bzz. The bees are busy. Honey in '+(3-(S.day-S.hive.d))+' day(s).','#fff');return}
+  if(!hiveReady()){floatText(S.x,S.y-90,'Bzz bzz. The bees are busy. Honey in '+((3-(S.day-S.hive.d))===1?'one more day':(3-(S.day-S.hive.d))+' days')+'.','#fff');return}
   const f=hiveFlavor(),k=f?'h_'+f:'honey',n=2;S.hive.d=S.day;S.honeyN=(S.honeyN||0)+1;S.pouch[k]=(S.pouch[k]||0)+n;SFX.harvest();burst(S.x,S.y-70,'#ffc93a',12,'sq');
   floatText(S.x,S.y-100,'+'+n+' '+nameOf(k).toLowerCase(),'#ffe27a');if(!S.firsts.honey){S.firsts.honey=1;say('Jessi-Cat',f?'It tastes just like the '+FLOWERS[f].n.toLowerCase()+'s in the garden! The bees really do pick up whatever grows nearby.':'Sweet wildflower honey! If I grow flowers in the garden, the bees will make honey that tastes like them.')}save()}
 // bird feeder + journal
@@ -650,7 +650,7 @@ const herbGrown=k=>S.herbs&&S.herbs[k]&&S.day-S.herbs[k].d>=2;
 const herbRest=k=>k!=='rosemary'&&curSeason()===3;
 const herbReady=k=>herbGrown(k)&&!herbRest(k)&&S.day-S.herbs[k].h>=2;
 function herbAct(k){const H=HERBS[k];
-  if(!herbGrown(k)){floatText(S.x,S.y-90,'The little '+H.n.toLowerCase()+' sprouts need '+(2-(S.day-S.herbs[k].d))+' more day(s).','#fff');return}
+  if(!herbGrown(k)){floatText(S.x,S.y-90,'The little '+H.n.toLowerCase()+' sprouts need '+((2-(S.day-S.herbs[k].d))===1?'one more day':(2-(S.day-S.herbs[k].d))+' more days')+'.','#fff');return}
   if(herbRest(k)){floatText(S.x,S.y-90,'The '+H.n.toLowerCase()+' is resting for winter. The rosemary is still going strong!','#fff');return}
   if(!herbReady(k)){floatText(S.x,S.y-90,'Fresh '+H.n.toLowerCase()+' is growing back. Pick again tomorrow.','#fff');return}
   const n=2+(lucky()?1:0);S.herbs[k].h=S.day;S.herbN=(S.herbN||0)+1;S.pouch[k]=(S.pouch[k]||0)+n;SFX.harvest();tire(1);burst(S.x,S.y-60,'#7fd36a',10,'sq');floatText(S.x,S.y-100,'+'+n+' '+H.n.toLowerCase(),'#e6ffd8');
@@ -736,7 +736,7 @@ function i8Init(){S.i8={v:1,d:S.day,shop:{i:0,d:S.day}};S.resc={};S.knit={};
 const surpDone=i=>S.i8&&S.i8.shop.i>i;
 function i8Tick(){const sh=S.i8.shop;if(sh.i<SURP.length&&S.day-sh.d>=3){const sp=SURP[sh.i];sh.i++;sh.d=S.day;i8Place();say('Shawn',sp.msg)}}
 function i8Place(){SURP.forEach((sp,i)=>{if(sp.walk)return;for(let j=0;j<sp.w;j++)map[sp.y][sp.x+j]=surpDone(i)?66:(map[sp.y][sp.x+j]===66?0:map[sp.y][sp.x+j])})}
-function openShed(){const sh=S.i8.shop,nx=SURP[sh.i];openPanel('Shawn\'s workshop',`<p class="dhelp">Sawdust, a radio playing softly, and a lot of little pencil sketches of hearts.</p>`+SURP.map((sp,i)=>`<div class="item"><div style="width:40px;text-align:center;font-size:24px">${surpDone(i)?'💝':i===sh.i?'🔨':'❔'}</div><div><b>${surpDone(i)||i===sh.i?sp.n:'A secret'}</b><small>${surpDone(i)?'Done! Out on the farm':i===sh.i?'Being built, ready in '+Math.max(1,3-(S.day-sh.d))+' day(s)':'Shawn won\'t say yet'}</small></div></div>`).join('')+(nx?'':'<p class="ev">Every surprise is built. Shawn says he is already sketching the next one.</p>'))}
+function openShed(){const sh=S.i8.shop,nx=SURP[sh.i];openPanel('Shawn\'s workshop',`<p class="dhelp">Sawdust, a radio playing softly, and a lot of little pencil sketches of hearts.</p>`+SURP.map((sp,i)=>`<div class="item"><div style="width:40px;text-align:center;font-size:24px">${surpDone(i)?'💝':i===sh.i?'🔨':'❔'}</div><div><b>${surpDone(i)||i===sh.i?sp.n:'A secret'}</b><small>${surpDone(i)?'Done! Out on the farm':i===sh.i?'Being built, ready in '+(Math.max(1,3-(S.day-sh.d))===1?'one more day':Math.max(1,3-(S.day-sh.d))+' days'):'Shawn won\'t say yet'}</small></div></div>`).join('')+(nx?'':'<p class="ev">Every surprise is built. Shawn says he is already sketching the next one.</p>'))}
 // rescue animals
 function rescNext(){const r=S.resc;if(!r.kitten){if(S.day-S.i8.d>=1)return 'kitten'}else if(r.kitten.st==='done'&&!r.bird&&S.day-r.kitten.dd>=2)return 'bird';return null}
 const rescLost=k=>S.resc&&S.resc[k]&&S.resc[k].st==='lost';
@@ -1721,11 +1721,11 @@ function decoClose(){if(DC.held){const h=DC.held;if(h.ox!=null&&canPlace(h.k,h.o
 function updDecoBtn(){lastDB=null;return;$('bDeco').style.display=S&&S.scene==='home'&&!DC.on&&playing?'':'none'}
 function decoMove(d){const v=DIRS[d];DC.cx=Math.max(0,Math.min(RW-1,DC.cx+v[0]));DC.cy=Math.max(1,Math.min(RH-1,DC.cy+v[1]));SFX.blip()}
 function decoAct(){const h=DC.held;
-  if(h){const f=FURN[h.k],hw=(h.r|0)>=2?f.h:f.w,hh=(h.r|0)>=2?f.w:f.h,y=f.wall?1:Math.min(DC.cy,RH-hh),x=Math.min(DC.cx,RW-hw);if(canPlace(h.k,x,y,h.r)){S.home.items.push({k:h.k,x,y,r:h.r|0});DC.held=null;SFX.plant();burst(x*T+f.w*24,y*T+f.h*24,'#ffd27a',8,'sq');renderDeco()}else SFX.nope();return}
+  if(h){const f=FURN[h.k],hw=(h.r|0)>=2?f.h:f.w,hh=(h.r|0)>=2?f.w:f.h,y=f.wall?1:Math.min(DC.cy,RH-hh),x=Math.min(DC.cx,RW-hw);if(canPlace(h.k,x,y,h.r)){S.home.items.push({k:h.k,x,y,r:h.r|0});DC.held=null;SFX.plant();burst(x*T+hw*24,y*T+hh*24,'#ffd27a',8,'sq');renderDeco()}else SFX.nope();return}
   const it=DC.cy===1?itemAt(DC.cx,1,f=>f.wall):(itemAt(DC.cx,DC.cy,f=>!f.rug&&!f.wall)||itemAt(DC.cx,DC.cy,f=>f.rug));
   if(it){S.home.items.splice(S.home.items.indexOf(it),1);DC.held={k:it.k,ox:it.x,oy:it.y,r:it.r|0};SFX.blip();renderDeco()}}
 function decoStore(){let h=DC.held;if(!h){const it=itemAt(DC.cx,DC.cy,f=>!f.rug)||itemAt(DC.cx,DC.cy);if(!it)return;S.home.items.splice(S.home.items.indexOf(it),1);h={k:it.k,ox:it.x,oy:it.y,r:it.r|0}}
-  if(FURN[h.k].fixed){if(DC.held!==h)S.home.items.push({k:h.k,x:h.ox,y:h.oy,r:h.r|0});DC.held=h;floatText(DC.cx*T+24,DC.cy*T,'The bed has to stay, but you can move it!','#fff');SFX.nope();renderDeco();return}
+  if(FURN[h.k].fixed){if(DC.held!==h)S.home.items.push({k:h.k,x:h.ox,y:h.oy,r:h.r|0});floatText(DC.cx*T+24,DC.cy*T,'The bed has to stay, but you can move it!','#fff');SFX.nope();renderDeco();return}
   S.home.store[h.k]=(S.home.store[h.k]||0)+1;DC.held=null;SFX.blip();renderDeco()}
 function decoPick(k){if(DC.held){if(FURN[DC.held.k].fixed)return;S.home.store[DC.held.k]=(S.home.store[DC.held.k]||0)+1;DC.held=null}
   const f=FURN[k],own=S.home.store[k]||0;if(!own){if(S.coins<f.p){SFX.nope();return}S.coins-=f.p;SFX.coin()}else{S.home.store[k]--;SFX.blip()}
@@ -2093,7 +2093,7 @@ function burUpdate(dt){if(P.inv>0)P.inv-=dt;
     const sp=F.spd*(f.hurt>0?.2:1);let nx=f.x+(mx*sp+f.vx)*dt,ny=f.y+(my*sp+f.vy)*dt;f.vx*=.85;f.vy*=.85;
     if(f.k==='bat'||!brsolid(Math.floor(nx/T),Math.floor(f.y/T)))f.x=Math.max(T*1.4,Math.min((BRW-1.4)*T,nx));if(f.k==='bat'||!brsolid(Math.floor(f.x/T),Math.floor(ny/T)))f.y=Math.max(T*1.8,Math.min((BRH-1.3)*T,ny));
     if(dist<30&&!(P.inv>0)&&!fading){const dmg=armorDmg(F.dmg);S.hp=Math.max(0,S.hp-dmg);P.inv=1;floatText(S.x,S.y-90,'-'+dmg+' health'+(dmg<F.dmg?' (armor took '+(F.dmg-dmg)+')':''),'#ffb0b0');if(dmg<F.dmg)armorClink();SFX.nope();const kx=-dx/dist*40,ky=-dy/dist*40;if(!hit(S.x+kx,S.y))S.x+=kx;if(!hit(S.x,S.y+ky))S.y+=ky;
-      if(S.hp<=0){S.hp=40;BFOE=[];passOut('Ouch! Shawn finds Jessi-Cat by the burrow gate and carries her home to rest.')}}});
+      if(S.hp<=0){S.hp=65;BFOE=[];passOut('Ouch! Shawn finds Jessi-Cat by the burrow gate and carries her home to rest.')}}});
   if(!alive&&BFOE.length&&S.brw.clear!==S.day&&BFOE.every(f=>f.dead>.5)){S.brw.clear=S.day;S.brw.wins++;S.coins+=100;SFX.harvest();burst(S.x,S.y-60,'#ffd44a',16,'heart');say('Burrow cleared!','Every critter has scurried off for the day. Jessi-Cat finds 100 coins tucked in the roots. They will be back tomorrow.')}}
 function foeDown(f){f.dead=.001;const L=FOES[f.k].loot;if(Math.random()<L[1]){S.pouch[L[0]]=(S.pouch[L[0]]||0)+1;floatText(f.x,f.y-50,'+1 '+nameOf(L[0]),'#fff')}SFX.coin();burst(f.x,f.y-20,'#e8d0ff',10,'heart')}
 function drawBurrows(t){const fl=ea('bur_floor','t_minefloor'),wl=ea('bur_wall','t_minewall');for(let y=0;y<BRH;y++)for(let x=0;x<BRW;x++){const v=brmap[y][x];gt(ctx,v===3?wl:(A.bur_floor2&&(x*5+y*11)%6===0?'bur_floor2':fl),x,y);if(v===1){ctx.fillStyle='#00000040';ctx.fillRect(x*T,y*T,T,T)}}
@@ -2470,7 +2470,7 @@ function drawShop(t){const sh=SHOPS[S.shop],W=SW*T;R(-VW*T,-VH*T,3*VW*T,3*VH*T,'
   const ents=[];sh.fix.forEach(f=>ents.push([f[2]*T+40,()=>{E((f[1]+f[3]/2)*T,(f[2]+1)*T-6,f[3]*T/2-8,6,'#00000028');art(f[0],(f[1]+f[3]/2)*T,(f[2]+1)*T-2,.5)}]));
   const o=shopKeeper();if(o)ents.push([o.y,()=>person(o,t)]);ents.push([4*T-8,()=>{E(4.5*T,4*T-6,2.4*T,7,'#00000030');art('k_counter',4.5*T,4*T-2,.5)}]);
   ents.push([S.y,drawPlayer]);petEnts(ents);ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
-  ctx.font='20px "Jersey 10",sans-serif';ctx.fillStyle='#fff4dc';ctx.textAlign='center';ctx.fillText(sh.n,W/2,-22);ctx.textAlign='left';
+  ctx.font='20px "Jersey 10",sans-serif';ctx.fillStyle='#fff4dc';ctx.textAlign='center';if(HUDC)ctx.fillText(sh.n,W/2,-22);ctx.textAlign='left';
   if(playing&&!P.anim&&!dlgOn){const[tx,ty]=facingTile();if(ty===3&&tx>=2&&tx<=6||shopFix(tx,ty)||ty>=SH&&tx===4)corners(tx,ty,t)}}
 function openBlooms(){const P2=FURN.plant.p;openPanel("Rosa's Blooms",'<p class="dhelp">Fresh flowers make a sweet gift for anyone in town, and a plant brightens up the house.</p>'+
   `<div class="item"><img src="${itemImg('flower')}" alt=""><div><b>Wildflower posy</b><small>25 coins · a gift nearly everyone likes · you have ${S.pouch.flower||0}</small></div><div class="b"><button data-bloom="flower" ${S.coins<25?'disabled':''}>Buy</button></div></div>`+
@@ -2800,6 +2800,7 @@ function seasonTint(c,w,h){const se=curSeason();if(se<2)return;let q=w*31+h*17;c
   for(let i=0;i<w*h/(se===2?22:55);i++){const x=(1+r()*(w-2))*T,y=(1+r()*(h-2))*T,p=c.getImageData(x*2,y*2,1,1).data;
     if(se===2?p[2]<70&&p[0]>90:p[0]>200&&p[1]>210)art(se===2?'leafpile':'ice',x,y,se===2?.3:.42,.5,.5,c)}}
 function resetGrounds(){for(const k in LITC)delete LITC[k];window.TGEN=null;for(const k in BGB)BGB[k]=null;ground=null;wground=null;tground=null;for(const k in ground2)delete ground2[k]}
+let nextBolt=4,flash=0;
 function weatherFx(t,dt){const w=S.weather||'sun';if(S.scene==='mine'||S.scene==='home'||S.scene==='shop')return;const W=VW*T,H=VH*T;
   if(w==='rain'||w==='storm'){const st=w==='storm';rainSplash(t,W,H,st?34:22);
     ctx.strokeStyle='#cfe6ff44';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<(st?110:70);i++){const rx=(i*131+t*(st?300:170))%(W+60)-30,ry=(i*71+t*430)%H;ctx.moveTo(rx,ry);ctx.lineTo(rx-(st?7:3),ry+9)}ctx.stroke();
@@ -3061,7 +3062,7 @@ function drawGH(t){const W=GHW*T,H=GHH*T,n=isNight(),ev=S.time>=1080&&!n;R(-VW*T
   try{gp159(ents,t)}catch(e){window.__gpErr=e}ents.push([S.y,drawPlayer]);petEnts(ents);ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
   R(-10,0,10,H,'#f6f3ea');R(W,0,10,H,'#f6f3ea');[[-18,4*T],[6*T,W+18]].forEach(([a,b])=>R(a,H-6,b-a,12,'#f6f3ea'));R(4*T,H,2*T,22,n?'#1b2240':winter()?'#eef4f8':'#8cc878');if(A.f_doormat)art('f_doormat',5*T,H-T+26,.5,.5,.5);
   if(n){ctx.save();ctx.globalCompositeOperation='lighter';[[2.5,2.6],[7.5,2.6]].forEach(([x,y])=>{const r=ctx.createRadialGradient(x*T,y*T,4,x*T,y*T,170);r.addColorStop(0,'rgba(255,210,130,.28)');r.addColorStop(1,'rgba(255,210,130,0)');ctx.fillStyle=r;ctx.fillRect(x*T-170,y*T-170,340,340)});ctx.restore();[[2.5,2.3],[7.5,2.3]].forEach(([x,y])=>{R(x*T-1,0,2,y*T-6,'#5e3a1a');E(x*T,y*T,7,6,'#ffe9a8')})}
-  ctx.font='20px "Jersey 10",sans-serif';ctx.fillStyle='#fff4dc';ctx.textAlign='center';ctx.fillText('Greenhouse',W/2,-14);ctx.textAlign='left';
+  ctx.font='20px "Jersey 10",sans-serif';ctx.fillStyle='#fff4dc';ctx.textAlign='center';if(HUDC)ctx.fillText('Greenhouse',W/2,-14);ctx.textAlign='left';
   if(playing&&!P.anim&&!dlgOn){const[tx,ty]=facingTile();if(ghBed(tx,ty)||ty>=GHH&&(tx===4||tx===5))corners(tx,ty,t)}}
 SC.gh={w:GHW,h:GHH,solid:ghSolid,draw:drawGH,act:ghAct,edge:()=>{if(S.y>GHH*T+6)ghExit()}};
 const _b5hm=houseMenu;houseMenu=function(o){if(S.gh){_b5hm(o);return}say('Shawn','"What should I build for us, Hunnybuns?"',[['Make the house bigger',()=>_b5hm(o)],['A greenhouse',()=>ghOffer(o)],['Never mind',null]])};
@@ -4259,6 +4260,36 @@ const RW198=[
 function rw198near(){const p=rw197pos();if(!p||p.a<.6)return null;return Math.hypot(S.x-p.x,S.y-p.y)<64?p:null}
 {const a0=act;act=function(){try{if(S&&S.scene==='farm'&&!busy()&&rw198near()){const n=(S.rwTalk||0);S.rwTalk=n+1;
   if(S.rwDay!==S.day){S.rwDay=S.day;say('Rowan',RW198[(S.day+n)%RW198.length])}else say('Rowan','Back to it! These crops won\'t water themselves. Well, they would if it rained.');return}}catch(e){window.__rw198Err=e}return a0.apply(this,arguments)}}
+// ---- 19.9 shop name label fits between the HUD cards ----
+function shopTitle199(nm){if(!nm)return;const W=VW*T,nar=VW<14,cw=nar?184:214,ch=nar?88:94,F='"Jersey 10",sans-serif',px=HUDP.bag?HUDP.bag[0]-24:W-8;
+  ctx.font='19px '+F;const tw=ctx.measureText(nm).width+22,gap=px-(8+cw);let x,y;if(gap>=tw+12){x=8+cw+gap/2;y=30}else{x=W/2;y=8+ch+20}
+  ctx.fillStyle='#5e3a1aee';ctx.beginPath();ctx.roundRect(x-tw/2,y-12,tw,24,8);ctx.fill();ctx.fillStyle='#fff4dc';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(nm,x,y+1);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+{const h2=hud2;hud2=function(scene){const r=h2.apply(this,arguments);try{if(!S)return r;if(S.scene==='shop'&&SHOPS[S.shop])shopTitle199(SHOPS[S.shop].n);else if(S.scene==='gh')shopTitle199('Greenhouse')}catch(e){window.__stErr=e}return r}}
+
+// ---- 19.9 long dialog fits on small phones ----
+function fitDlg199(){const d=$('dlg'),x=$('dtxt'),sc=$('screen');if(!d||!x||!sc)return;x.style.maxHeight='';x.style.overflowY='';if(!d.classList.contains('on'))return;
+  const pt=d.classList.contains('hasp')&&$('dport')?Math.max(0,$('dport').offsetHeight-22):0,avail=sc.clientHeight*.97-8-pt,over=d.offsetHeight-avail;
+  if(over>0){x.style.maxHeight=Math.max(64,x.offsetHeight-over)+'px';x.style.overflowY='auto';x.scrollTop=0}}
+{const s0=say;say=function(){const r=s0.apply(this,arguments);try{fitDlg199();setTimeout(fitDlg199,60)}catch(e){window.__fdErr=e}return r}}
+addEventListener('resize',()=>setTimeout(()=>{try{fitDlg199()}catch(e){}},120));
+
+// ---- 19.9 save when the app is put away ----
+function hideSave199(){try{if(S&&playing&&!fading&&!CUT&&!DC.on&&S.scene!=='snow')save()}catch(e){window.__hsErr=e}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hideSave199()});addEventListener('pagehide',hideSave199);
+NEWS.unshift(['19.9','Little fixes',['Stormy days work properly now: the clock, coins and buttons stay on screen, and the lightning finally flashes.','In Decorate, pressing Store on the bed no longer makes a second bed.','Shop and greenhouse names sit in a little label at the top instead of hiding under the date and pouch cards.','On smaller phones, long chats no longer run off the top of the screen. The words scroll inside the box instead.','The game saves the moment you switch apps or lock the phone, so nothing from the last few minutes is lost.']]);
+
+// ---- 20.0 Rowan waters the greenhouse too ----
+{const h2=hand194;hand194=function(){const r=h2.apply(this,arguments);try{if(!S.hand||!S.gh||!S.gh.p)return r;const m=S.handMsg;if(m==='intro'||m==='broke')return r;
+  const L=Object.values(S.gh.p).filter(p=>p.c&&!p.w&&p.g<CROPS[p.c].days);if(!L.length)return r;const paid=!!m&&m.slice(0,3)==='ok:';
+  if(!paid&&m!=='rain'){if(S.coins<HAND.wage){S.handMsg='broke';return r}S.coins-=HAND.wage;S.handN=(S.handN||0)+1}
+  L.forEach(p=>p.w=true);if(paid)S.handMsg='ok:'+(+m.slice(3)+L.length);else if(m!=='rain')S.handMsg='ok:'+L.length}catch(e){window.__hgErr=e}return r}}
+
+// ---- 20.0 a save while cooking keeps the ingredients ----
+{const sc=startCook;startCook=function(k){const u=cookPick(k);const r=sc.apply(this,arguments);try{if(COOK&&u){COOK.use=u;save()}}catch(e){}return r}}
+{const sv=save;save=function(){if(!(typeof COOK!=='undefined'&&COOK&&COOK.use&&S))return sv.apply(this,arguments);const u=COOK.use;u.forEach(i=>S.pouch[i]=(S.pouch[i]||0)+1);try{return sv.apply(this,arguments)}finally{u.forEach(i=>S.pouch[i]--)}}}
+
+NEWS.unshift(['20.0','More little fixes',['If Rowan is helping out, he now waters the greenhouse beds too, for the same morning wage (and still free on rainy days).','Losing a scuffle in the Burrows no longer leaves Jessi-Cat with almost no health the next morning.','The herb sprouts, the beehive and the build list say "one more day" instead of "1 more day(s)".','Sparkles land in the right spot when you place a piece you turned sideways.','If the game closes while a meal is cooking, the ingredients are back in the pouch next time instead of lost.']]);
+
 }
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
